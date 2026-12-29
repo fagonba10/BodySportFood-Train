@@ -203,12 +203,39 @@ function blank(){return {app:'bodysporttrain',patients:[],trains:[],ui:{tab:'pat
 function load(){try{var r=localStorage.getItem(KEY);if(r){var o=JSON.parse(r);if(o&&o.patients&&o.trains)return o}}catch(e){memOnly=true}return null}
 function save(){if(FS&&FS.ok)fsQueue();try{localStorage.setItem(KEY,JSON.stringify(S));if(memOnly){memOnly=false;banner()}}catch(e){if(!memOnly){memOnly=true;banner()}}}
 function banner(){$('banner').innerHTML=(memOnly?'<div class="banner">Este navegador no permite guardar datos. Descarga una copia desde Ajustes.</div>':'')+fsBanner()}
-var TABS=[['patients','Clientes'],['train','Entrenamientos'],['lib','Biblioteca'],['settings','Ajustes']];
+var TABS=[['patients','Clientes'],['train','Entrenamientos'],['hist','Historial'],['lib','Biblioteca'],['settings','Ajustes']];
 function render(){
   $('nav').innerHTML=TABS.map(function(t){return '<button role="tab" data-act="tab" data-tab="'+t[0]+'" aria-selected="'+(S.ui.tab===t[0])+'">'+t[1]+'</button>'}).join('');
   var v=S.ui.tab;
-  if(v==='train')viewTrain();else if(v==='lib'){trLib();$('view').innerHTML=trLibView()}else if(v==='settings')viewSettings();else viewClients();
+  if(v==='train')viewTrain();else if(v==='hist')viewHist();else if(v==='lib'){trLib();$('view').innerHTML=trLibView()}else if(v==='settings')viewSettings();else viewClients();
 }
+/* ---------- historial: entrenamientos antiguos, guardados aparte en este dispositivo ---------- */
+var H=null,HQ='',HOPEN=-1;
+function hdb(mode,fn){return new Promise(function(res){try{var r=indexedDB.open('bodysporttrain-hist',1);r.onupgradeneeded=function(){r.result.createObjectStore('k')};
+  r.onsuccess=function(){var tx=r.result.transaction('k',mode),q=fn(tx.objectStore('k'));tx.oncomplete=function(){res(q?q.result:true)};tx.onerror=tx.onabort=function(){res(null)}};r.onerror=function(){res(null)}}catch(e){res(null)}})}
+function histList(){
+  var q=normN(HQ),words=q?q.split(' '):[],hits=[];
+  for(var i=0;i<H.length&&hits.length<60;i++){var k=H[i].k||(H[i].k=normN(H[i].n+' '+fmtDate(H[i].d)));if(words.every(function(w){return k.indexOf(w)>=0}))hits.push(i)}
+  if(!hits.length)return '<div class="empty">No hay entrenamientos con esa búsqueda.</div>';
+  return '<p class="small muted">'+(hits.length===60?'Se muestran los 60 más recientes. Escribe un nombre para afinar.':hits.length+' resultados')+'</p>'+hits.map(function(i){var x=H[i],o=i===HOPEN;
+    return '<div class="card" style="margin-bottom:8px"><div class="bar"><div class="grow"><b>'+esc(x.n)+'</b><div class="small muted">'+esc(x.d?fmtDate(x.d):'sin fecha')+'</div></div><button class="btn sm" data-act="h-see" data-i="'+i+'">'+(o?'Cerrar':'Ver')+'</button><button class="btn sm primary" data-act="h-use" data-i="'+i+'">Usar como tabla</button></div>'+(o?'<div style="white-space:pre-wrap;margin-top:10px">'+esc(x.t)+'</div>':'')+'</div>'}).join('');
+}
+function viewHist(){
+  if(H===null){$('view').innerHTML='<h2>Historial</h2><p class="muted">Cargando…</p>';hdb('readonly',function(st){return st.get('h')}).then(function(v){H=v||[];if(S.ui.tab==='hist')viewHist()});return}
+  var load='<div class="field"><label for="imp-hist">Cargar archivo de historial</label><input type="file" id="imp-hist" accept=".json,application/json"></div>';
+  if(!H.length){$('view').innerHTML='<h2>Historial</h2><div class="card"><p>Aquí aparecerán vuestros entrenamientos anteriores. Carga el archivo de historial una vez en cada dispositivo.</p>'+load+'</div>';return}
+  $('view').innerHTML='<div class="bar"><h2>Historial</h2><span class="muted small">'+H.length+' entrenamientos</span></div><div class="bar"><label class="grow">Buscar por nombre o fecha<input type="search" id="h-q" value="'+esc(HQ)+'"></label></div><div id="h-list">'+histList()+'</div><details class="acc card"><summary>Cambiar o quitar el archivo</summary>'+load+'<button class="btn danger" data-act="h-clear">'+(T.confirm==='hclear'?'Pulsa otra vez para quitarlo':'Quitar historial de este dispositivo')+'</button></details>';
+}
+function histUse(x){
+  var r=trParse(x.t);if(!r.days.length){toast('No he podido convertirlo en tabla. Ábrelo y cópialo a mano.');return}
+  var p=S.patients.filter(function(c){return normN(c.name)===normN(x.n)})[0];
+  if(!p){p={id:uid(),name:x.n};S.patients.push(p)}
+  var t=trNew(p.id);t.days=r.days;t.notes=r.notes;S.trains.push(t);S.ui.pid=p.id;S.ui.trId=t.id;S.ui.tab='train';T.trView='t';save();render();toast('Tabla creada con fecha de hoy: revísala');
+}
+document.addEventListener('input',function(e){if(e.target.id==='h-q'){HQ=e.target.value;HOPEN=-1;$('h-list').innerHTML=histList()}});
+document.addEventListener('change',function(e){if(e.target.id!=='imp-hist'||!e.target.files[0])return;
+  readJson(e.target.files[0],function(o){if(!o||o.app!=='bodysporttrain-historial'){toast('Ese archivo no es un historial');return}
+    H=o.items;HQ='';HOPEN=-1;hdb('readwrite',function(st){st.put(H,'h')}).then(function(ok){toast(ok?'Historial cargado':'Cargado, pero este navegador no lo puede guardar')});viewHist()})});
 function viewClients(){
   var l=S.patients.slice().sort(function(a,b){return a.name.localeCompare(b.name,'es')});
   var h='<div class="bar"><h2>Clientes</h2></div><div class="card"><div class="bar"><label class="grow">Nombre del cliente nuevo<input id="cl-new"></label><button class="btn primary" data-act="cl-add">Añadir cliente</button></div></div>';
@@ -238,6 +265,9 @@ function readJson(file,fn){var rd=new FileReader();rd.onload=function(){try{fn(J
 document.addEventListener('click',function(e){
   var el=e.target.closest('[data-act]');if(!el)return;var a=el.getAttribute('data-act'),id=el.getAttribute('data-id');
   if(trClick(a,el))return;
+  if(a==='h-see'){var i=+el.getAttribute('data-i');HOPEN=HOPEN===i?-1:i;$('h-list').innerHTML=histList();return}
+  if(a==='h-use'){histUse(H[+el.getAttribute('data-i')]);return}
+  if(a==='h-clear'){if(T.confirm==='hclear'){T.confirm=null;H=[];hdb('readwrite',function(st){st.delete('h')});render()}else setConfirm('hclear');if(S.ui.tab==='hist')viewHist();return}
   if(a==='tab'){S.ui.tab=el.getAttribute('data-tab')}
   else if(a==='cl-add'){var n=$('cl-new').value.trim();if(!n){toast('Escribe un nombre');return}var p={id:uid(),name:n};S.patients.push(p)}
   else if(a==='cl-open'){S.ui.pid=id;S.ui.trId=null;S.ui.tab='train'}
