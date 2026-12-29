@@ -186,7 +186,8 @@ label.inline{display:inline-flex;flex-direction:row;align-items:center;gap:6px}
 .trrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}.trrow .trn{flex:3 1 240px}.trrow .trs{flex:1 1 150px}.trrow.ss{padding-left:18px;border-left:3px solid var(--accent)}
 .trrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}.trrow .trn{flex:3 1 240px}.trrow .trs{flex:1 1 150px}.trrow.ss{padding-left:18px;border-left:3px solid var(--accent)}
 </style>
-<style>.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:8px;z-index:50;max-width:92vw}details.acc summary{cursor:pointer;font-weight:600;font-size:17px}.foot{color:var(--muted);font-size:13px;margin-top:24px}.bar label.grow{min-width:0;flex:1 1 220px}.bar select,.bar input{max-width:100%}</style>
+<style>.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:8px;z-index:50;max-width:92vw}details.acc summary{cursor:pointer;font-weight:600;font-size:17px}.foot{color:var(--muted);font-size:13px;margin-top:24px}.bar label.grow{min-width:0;flex:1 1 220px}.bar select,.bar input{max-width:100%}@media (max-width:520px){nav{flex-wrap:wrap}nav button{padding:8px 9px;font-size:16px}}details.acc summary{cursor:pointer}.dt-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:8px 0}.dt-v{border:2px solid var(--accent)}.card .field{margin-top:8px}.card .field select{max-width:100%;width:100%}.card>.bar{margin-top:6px}h4{font-family:var(--font-head);font-size:17px}
+</style>
 </head><body>
 <div class="wrap"><header class="top"><div class="brand">BodySport <span>Food-Train</span></div><nav id="nav" role="tablist" aria-label="Secciones"></nav></header>
 <div id="banner"></div><main id="view"></main>
@@ -199,15 +200,15 @@ label.inline{display:inline-flex;flex-direction:row;align-items:center;gap:6px}
 
 var KEY='bodysporttrain-v1',DIETKEY='planificador-dietas-v1';
 var S,memOnly=false,T={confirm:null,trView:'t'};
-function blank(){return {app:'bodysporttrain',patients:[],trains:[],ui:{tab:'patients'},cfg:{}}}
-function load(){try{var r=localStorage.getItem(KEY);if(r){var o=JSON.parse(r);if(o&&o.patients&&o.trains)return o}}catch(e){memOnly=true}return null}
+function blank(){return {app:'bodysporttrain',patients:[],trains:[],diets:[],ui:{tab:'patients'},cfg:{}}}
+function load(){try{var r=localStorage.getItem(KEY);if(r){var o=JSON.parse(r);if(o&&o.patients&&o.trains){o.diets=o.diets||[];o.cfg=o.cfg||{};return o}}}catch(e){memOnly=true}return null}
 function save(){if(FS&&FS.ok)fsQueue();try{localStorage.setItem(KEY,JSON.stringify(S));if(memOnly){memOnly=false;banner()}}catch(e){if(!memOnly){memOnly=true;banner()}}}
 function banner(){$('banner').innerHTML=(memOnly?'<div class="banner">Este navegador no permite guardar datos. Descarga una copia desde Ajustes.</div>':'')+fsBanner()}
-var TABS=[['patients','Clientes'],['train','Entrenamientos'],['hist','Historial'],['lib','Biblioteca'],['settings','Ajustes']];
+var TABS=[['patients','Clientes'],['diet','Dietas'],['train','Entrenamientos'],['hist','Historial entrenos'],['lib','Biblioteca'],['settings','Ajustes']];
 function render(){
   $('nav').innerHTML=TABS.map(function(t){return '<button role="tab" data-act="tab" data-tab="'+t[0]+'" aria-selected="'+(S.ui.tab===t[0])+'">'+t[1]+'</button>'}).join('');
   var v=S.ui.tab;
-  if(v==='train')viewTrain();else if(v==='hist')viewHist();else if(v==='lib'){trLib();$('view').innerHTML=trLibView()}else if(v==='settings')viewSettings();else viewClients();
+  if(v==='diet')viewDiet();else if(v==='train')viewTrain();else if(v==='hist')viewHist();else if(v==='lib'){trLib();$('view').innerHTML=trLibView()}else if(v==='settings')viewSettings();else viewClients();
 }
 /* ---------- historial: entrenamientos antiguos, guardados aparte en este dispositivo ---------- */
 var H=null,HQ='',HOPEN=-1;
@@ -232,6 +233,7 @@ function histUse(x){
   if(!p){p={id:uid(),name:x.n};S.patients.push(p)}
   var t=trNew(p.id);t.days=r.days;t.notes=r.notes;S.trains.push(t);S.ui.pid=p.id;S.ui.trId=t.id;S.ui.tab='train';T.trView='t';save();render();toast('Tabla creada con fecha de hoy: revísala');
 }
+document.addEventListener('input',function(e){if(e.target.id==='cfg-head'){S.cfg.head=e.target.value;save()}});
 document.addEventListener('input',function(e){if(e.target.id==='h-q'){HQ=e.target.value;HOPEN=-1;$('h-list').innerHTML=histList()}});
 document.addEventListener('change',function(e){if(e.target.id!=='imp-hist'||!e.target.files[0])return;
   readJson(e.target.files[0],function(o){if(!o||o.app!=='bodysporttrain-historial'){toast('Ese archivo no es un historial');return}
@@ -241,11 +243,12 @@ function viewClients(){
   var h='<div class="bar"><h2>Clientes</h2></div><div class="card"><div class="bar"><label class="grow">Nombre del cliente nuevo<input id="cl-new"></label><button class="btn primary" data-act="cl-add">Añadir cliente</button></div></div>';
   if(!l.length)h+='<div class="empty">Todavía no hay clientes. Añade el primero.</div>';
   h+='<div class="cols">'+l.map(function(p){var t=trOf(p.id),w=t[0]?trWeek(t[0]):0;
-    return '<div class="card"><h3>'+esc(p.name)+'</h3><p class="small muted">'+(t[0]?t.length+(t.length===1?' tabla':' tablas')+' · última: '+fmtDate(t[0].date)+(w>t[0].weeks?' (terminada)':w?' (semana '+w+' de '+t[0].weeks+')':''):'Sin tablas todavía')+'</p><div class="bar"><button class="btn primary" data-act="cl-open" data-id="'+p.id+'">Entrenamientos</button><button class="btn sm danger" data-act="cl-del" data-id="'+p.id+'">'+(T.confirm==='cl'+p.id?'Pulsa otra vez para borrar':'Borrar')+'</button></div></div>'}).join('')+'</div>';
+    return '<div class="card"><h3>'+esc(p.name)+'</h3><p class="small muted">'+(t[0]?t.length+(t.length===1?' tabla':' tablas')+' · última: '+fmtDate(t[0].date)+(w>t[0].weeks?' (terminada)':w?' (semana '+w+' de '+t[0].weeks+')':''):'Sin tablas todavía')+'</p><div class="bar"><button class="btn primary" data-act="cl-diet" data-id="'+p.id+'">Dietas</button><button class="btn" data-act="cl-open" data-id="'+p.id+'">Entrenamientos</button><button class="btn sm danger" data-act="cl-del" data-id="'+p.id+'">'+(T.confirm==='cl'+p.id?'Pulsa otra vez para borrar':'Borrar')+'</button></div></div>'}).join('')+'</div>';
   $('view').innerHTML=h;
 }
 function viewSettings(){
   $('view').innerHTML='<h2>Ajustes</h2><div class="cols">'+fsCard()+
+  '<div class="card"><h3>Membrete del PDF de dietas</h3><p class="small muted">Dirección, teléfono y correo, una línea cada uno.</p><textarea id="cfg-head" rows="4">'+esc(S.cfg.head||'')+'</textarea></div>'+
   '<div class="card"><h3>Copia de seguridad</h3><p class="small muted">Todo se guarda en este navegador. Descarga una copia de vez en cuando.</p><div class="bar"><button class="btn primary" data-act="backup">Descargar copia</button></div><div class="field" style="margin-top:14px"><label for="imp-json">Restaurar una copia (reemplaza los datos actuales)</label><input type="file" id="imp-json" accept=".json,application/json"></div></div>'+
   '<div class="card"><h3>Traer de la herramienta de dietas</h3><p class="small muted">Copia las tablas que ya hubierais creado allí, con sus clientes. En el mismo navegador basta con el botón. Desde otro ordenador, elige una copia de seguridad de la herramienta de dietas.</p><div class="bar"><button class="btn" data-act="from-diet">Traer de este navegador</button></div><div class="field" style="margin-top:14px"><label for="imp-diet">Copia de la herramienta de dietas</label><input type="file" id="imp-diet" accept=".json,application/json"></div></div></div>';
 }
@@ -264,14 +267,15 @@ function fromDiet(o){
 function readJson(file,fn){var rd=new FileReader();rd.onload=function(){try{fn(JSON.parse(rd.result))}catch(e){toast('Ese archivo no es válido')}};rd.readAsText(file)}
 document.addEventListener('click',function(e){
   var el=e.target.closest('[data-act]');if(!el)return;var a=el.getAttribute('data-act'),id=el.getAttribute('data-id');
-  if(trClick(a,el))return;
+  if(trClick(a,el)||dtClick(a,el))return;
   if(a==='h-see'){var i=+el.getAttribute('data-i');HOPEN=HOPEN===i?-1:i;$('h-list').innerHTML=histList();return}
   if(a==='h-use'){histUse(H[+el.getAttribute('data-i')]);return}
   if(a==='h-clear'){if(T.confirm==='hclear'){T.confirm=null;H=[];hdb('readwrite',function(st){st.delete('h')});render()}else setConfirm('hclear');if(S.ui.tab==='hist')viewHist();return}
   if(a==='tab'){S.ui.tab=el.getAttribute('data-tab')}
   else if(a==='cl-add'){var n=$('cl-new').value.trim();if(!n){toast('Escribe un nombre');return}var p={id:uid(),name:n};S.patients.push(p)}
+  else if(a==='cl-diet'){S.ui.dk=normN(pat(id).name);S.ui.did=null;S.ui.tab='diet'}
   else if(a==='cl-open'){S.ui.pid=id;S.ui.trId=null;S.ui.tab='train'}
-  else if(a==='cl-del'){if(T.confirm==='cl'+id){S.patients=S.patients.filter(function(x){return x.id!==id});S.trains=S.trains.filter(function(x){return x.pid!==id});T.confirm=null}else setConfirm('cl'+id)}
+  else if(a==='cl-del'){if(T.confirm==='cl'+id){S.patients=S.patients.filter(function(x){return x.id!==id});S.trains=S.trains.filter(function(x){return x.pid!==id});S.diets=S.diets.filter(function(x){return x.pid!==id});T.confirm=null}else setConfirm('cl'+id)}
   else if(a==='backup'){saveFile('copia-bodysporttrain-'+todayISO()+'.json',JSON.stringify(S,null,1));return}
   else if(a==='from-diet'){var r=null;try{r=JSON.parse(localStorage.getItem(DIETKEY))}catch(x){}fromDiet(r);return}
   else if(a==='fs-new'){fsNew();return}else if(a==='fs-open'){fsOpen();return}else if(a==='fs-reconnect'){fsReconnect();return}else if(a==='fs-off'){fsOff();return}
@@ -281,7 +285,7 @@ document.addEventListener('click',function(e){
 document.addEventListener('change',function(e){
   var el=e.target;if(!el.files||!el.files[0])return;
   if(el.id==='imp-diet')readJson(el.files[0],fromDiet);
-  else if(el.id==='imp-json')readJson(el.files[0],function(o){if(!o||o.app!=='bodysporttrain'){toast('Esa copia no es de BodySportTrain');return}S=o;save();render();toast('Copia restaurada')});
+  else if(el.id==='imp-json')readJson(el.files[0],function(o){if(!o||o.app!=='bodysporttrain'){toast('Esa copia no es de BodySportTrain');return}S=o;S.diets=S.diets||[];S.cfg=S.cfg||{};save();render();toast('Copia restaurada')});
 });
 function uid(){return Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-3)}
 function todayISO(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
@@ -303,6 +307,208 @@ async function saveFile(name,data){
     toast('La descarga no está disponible en esta vista previa. Abre la herramienta a pantalla completa (o usa la versión de escritorio).');return}
   try{var r=await dl.save({filename:name,data:data});if(r&&r.status)toast('Archivo guardado')}
   catch(err){if(err&&err.code==='declined')return;toast('No se pudo guardar el archivo'+(err&&err.code?' ('+err.code+')':''))}
+}
+/* ---------- entrenamientos ---------- */
+/* ---------- dietas por gramajes ---------- */
+var DH=null,DHI={},BANK=null,DQ='',DUNDO=null,DSEE=null;
+function ddb(mode,fn){return new Promise(function(res){try{var r=indexedDB.open('bodysporttrain-diethist',1);r.onupgradeneeded=function(){r.result.createObjectStore('k')};
+  r.onsuccess=function(){var tx=r.result.transaction('k',mode),q=fn(tx.objectStore('k'));tx.oncomplete=function(){res(q?q.result:true)};tx.onerror=tx.onabort=function(){res(null)}};r.onerror=function(){res(null)}}catch(e){res(null)}})}
+function dtSetH(list){DH=list;BANK=null;DHI={};list.forEach(function(x,i){var k=normN(x.n);(DHI[k]||(DHI[k]={name:x.n,ids:[]})).ids.push(i)})}
+function dtMine(key){return S.diets.filter(function(d){var p=pat(d.pid);return p&&normN(p.name)===key})}
+function dtNames(){
+  var m={};
+  S.patients.forEach(function(p){m[normN(p.name)]={name:p.name,n:0,last:''}});
+  Object.keys(DHI).forEach(function(k){var g=DHI[k],o=m[k]||(m[k]={name:g.name,n:0,last:''});o.n+=g.ids.length;g.ids.forEach(function(i){if(DH[i].d>o.last)o.last=DH[i].d})});
+  S.diets.forEach(function(d){var p=pat(d.pid);if(!p)return;var o=m[normN(p.name)];o.n++;if(d.d>o.last)o.last=d.d});
+  return m;
+}
+function dtCat(h){h=normN(h);if(/^desayuno|despertar|ayunas/.test(h))return 'des';if(/media man|media tarde/.test(h))return 'mm';if(/^comida|almuerzo/.test(h))return 'com';if(/merienda/.test(h))return 'mer';if(/^cena|recena/.test(h))return 'cen';return 'sup'}
+function dtBank(){
+  if(BANK)return BANK;
+  var c={};
+  function add(k,t){t=String(t).trim();if(t.length<4||t.length>170||/^opciones|^elegir|^a elegir/i.test(t))return;var n=normN(t).replace(/\.$/,'');var m=c[k]||(c[k]={});(m[n]||(m[n]={t:t,n:0})).n++}
+  (DH||[]).concat(S.diets).forEach(function(d){
+    d.b.forEach(function(b){if(b.v!==undefined)return;var k=dtCat(b.h||'');(b.g||[]).forEach(function(col,i){col.forEach(function(t){add(k+i,t)})});(b.l||[]).forEach(function(t){add(k,t)})});
+    (d.o||[]).forEach(function(t){add('notas',t)});
+  });
+  BANK={};Object.keys(c).forEach(function(k){BANK[k]=Object.keys(c[k]).map(function(n){return c[k][n]}).sort(function(a,b){return b.n-a.n}).slice(0,60).map(function(x){return x.t})});
+  return BANK;
+}
+var DT_NOTES=['Todas las cantidades expresadas en grs son DESPUÉS DE COCINADOS LOS ALIMENTOS.','Beber sobre 2 litros de agua al día.','No te saltes las comidas.','Revisión en 5-6 semanas aproximadamente.'];
+function dtTemplate(){
+  var AB='Combinar algo del grupo A con algo del grupo B';
+  return [{h:'Desayuno',s:AB,g:[[],[]],l:['Café o infusión al gusto']},{h:'Media mañana',l:['OPCIONES. Elegir una:']},
+    {h:'Comida',s:'Elegir algo del grupo A con algo del grupo B. Acompañar si apetece con algo del grupo C',g:[[],[],['Ensalada vegetal. Cantidad libre','Verduras cocidas o al vapor. Cantidad libre']]},
+    {h:'Merienda',l:['OPCIONES. Elegir una:']},{h:'Cena',s:'Elegir algo del grupo A con algo del grupo B',g:[[],[]]}];
+}
+function dtCopyObj(x){return JSON.parse(JSON.stringify(x))}
+function dtPatient(name){var k=normN(name),p=S.patients.filter(function(c){return normN(c.name)===k})[0];if(!p){p={id:uid(),name:name};S.patients.push(p)}return p}
+function dtNew(name,src){
+  var p=dtPatient(name),k=normN(name),max=0;
+  dtMine(k).concat((DHI[k]?DHI[k].ids:[]).map(function(i){return DH[i]})).forEach(function(d){var n=parseInt(d.k,10);if(n>max&&n<200)max=n});
+  var d={id:uid(),pid:p.id,k:String(max+1),d:todayISO(),w:'',x:'',b:src?dtCopyObj(src.b):dtTemplate(),o:src?dtCopyObj(src.o||[]):DT_NOTES.slice()};
+  S.diets.push(d);S.ui.dk=k;S.ui.did=d.id;S.ui.tab='diet';DSEE=null;DUNDO=null;save();render();window.scrollTo(0,0);
+}
+function dtCur(){return S.diets.filter(function(d){return d.id===S.ui.did})[0]}
+function dtTitle(d,name){if(d.t)return d.t;return 'Dieta '+(d.k||'')+'. '+name+'. '+(d.d?fmtDate(d.d):'')+'.'+(d.x?' '+d.x+'.':'')+(d.w?' ('+d.w+' kg)':'')}
+/* sube o baja los gramos; no toca suplementos ni los cazos de proteína */
+var DT_SUP=/bcaa|creat|glutamin|amino|eaas|carnit|vitamin|beta[- ]?alan|arginin|citrul|omega|zma|magnesi|termog|cafein|\bsal\b|\bagua\b/i;
+function dtScaleLine(t,f){
+  if(DT_SUP.test(t))return t;
+  return t.replace(/(\d+(?:[.,]\d+)?)(\s*(?:grs?\b\.?|g\b|ml\b))/gi,function(m,n,u,pos,all){
+    var v=parseFloat(n.replace(',','.'));if(v<20)return m;
+    if(/cazos?[^+,;]{0,22}\($/i.test(all.slice(0,pos)))return m;
+    return (Math.round(v*f/5)*5)+u;
+  });
+}
+function dtScale(b,f){if(b.g)b.g=b.g.map(function(c){return c.map(function(t){return dtScaleLine(t,f)})});if(b.l)b.l=b.l.map(function(t){return dtScaleLine(t,f)})}
+function dtSnap(){var d=dtCur();DUNDO={id:d.id,b:dtCopyObj(d.b),o:dtCopyObj(d.o||[])}}
+function dtOpt(list){return '<option value="">+ Añadir de los habituales…</option>'+(list||[]).map(function(t){return '<option>'+esc(t)+'</option>'}).join('')}
+function dtRows(v){return Math.min(14,Math.max(2,(v||[]).join('\n').length/34+(v||[]).length*.6|0))}
+function dtBtns(i){return '<button class="btn sm" data-act="d-up" data-i="'+i+'" aria-label="Subir">↑</button><button class="btn sm" data-act="d-down" data-i="'+i+'" aria-label="Bajar">↓</button><button class="btn sm danger" data-act="d-bdel" data-i="'+i+'">'+(T.confirm==='db'+i?'¿Seguro?':'Quitar')+'</button>'}
+function dtBlockEdit(b,i){
+  if(b.v!==undefined)return '<div class="card dt-v"><div class="bar"><label class="grow">Versión (título)<input data-f="v" data-i="'+i+'" value="'+esc(b.v)+'"></label>'+dtBtns(i)+'</div></div>';
+  var k=dtCat(b.h||''),B=dtBank();
+  var h='<div class="card"><div class="bar"><label class="grow">Comida<input data-f="h" data-i="'+i+'" value="'+esc(b.h)+'"></label>'+dtBtns(i)+'</div>'+
+    '<div class="field"><label>Indicación</label><input data-f="s" data-i="'+i+'" value="'+esc(b.s||'')+'"></div>';
+  if(b.g)h+='<div class="dt-cols">'+b.g.map(function(c,j){return '<div class="field"><label>Grupo '+'ABCD'[j]+' · una opción por línea</label><textarea data-f="g" data-i="'+i+'" data-j="'+j+'" rows="'+dtRows(c)+'">'+esc(c.join('\n'))+'</textarea><select data-bank="g" data-i="'+i+'" data-j="'+j+'">'+dtOpt(B[k+j])+'</select></div>'}).join('')+'</div>';
+  h+='<div class="field"><label>'+(b.g?'Además (suplementos, postre…)':'Opciones o indicaciones · una por línea')+'</label><textarea data-f="l" data-i="'+i+'" rows="'+dtRows(b.l)+'">'+esc((b.l||[]).join('\n'))+'</textarea><select data-bank="l" data-i="'+i+'">'+dtOpt(B[k])+'</select></div>';
+  h+='<div class="bar"><button class="btn sm" data-act="d-meal" data-i="'+i+'" data-f="0.9">Gramos −10%</button><button class="btn sm" data-act="d-meal" data-i="'+i+'" data-f="1.1">Gramos +10%</button>'+
+    ((!b.g||b.g.length<3)?'<button class="btn sm" data-act="d-gadd" data-i="'+i+'">'+(b.g?'+ Grupo C':'+ Grupos A y B')+'</button>':'')+'<button class="btn sm" data-act="d-bcopy" data-i="'+i+'">Duplicar</button></div></div>';
+  return h;
+}
+function dtView(d){
+  return d.b.map(function(b){
+    if(b.v!==undefined)return '<h3 style="text-align:center;margin-top:12px">'+esc(b.v)+'</h3>';
+    var h='';if(b.h)h+='<h4 style="margin:12px 0 4px">'+esc(b.h)+(b.s?' <span class="small muted">'+esc(b.s)+'</span>':'')+'</h4>';
+    if(b.g){var n=0;b.g.forEach(function(c){n=Math.max(n,c.length)});h+='<div class="tablewrap"><table class="mini"><tr>'+b.g.map(function(c,j){return '<th>Grupo '+'ABCD'[j]+'</th>'}).join('')+'</tr>';for(var r=0;r<n;r++)h+='<tr>'+b.g.map(function(c){return '<td style="white-space:normal">'+esc(c[r]||'')+'</td>'}).join('')+'</tr>';h+='</table></div>'}
+    if(b.l)h+=b.l.map(function(t){return '<div>'+esc(t)+'</div>'}).join('');
+    return h;
+  }).join('')+((d.o||[]).length?'<h4 style="margin:12px 0 4px">NOTAS</h4><ul>'+d.o.map(function(t){return '<li>'+esc(t)+'</li>'}).join('')+'</ul>':'');
+}
+function dtList(){
+  var m=dtNames(),words=normN(DQ).split(' ').filter(Boolean);
+  var keys=Object.keys(m).filter(function(k){return words.every(function(w){return k.indexOf(w)>=0})}).sort(function(a,b){return m[b].last.localeCompare(m[a].last)||a.localeCompare(b)});
+  if(!keys.length)return '<div class="empty">Nadie con ese nombre.'+(DQ.trim()?' <button class="btn primary" data-act="d-newname">Crear dieta para «'+esc(DQ.trim())+'»</button>':'')+'</div>';
+  return '<p class="small muted">'+(keys.length>40?'40 de '+keys.length+' clientes, los más recientes primero.':keys.length+' clientes')+'</p><div class="cols">'+keys.slice(0,40).map(function(k){var o=m[k];
+    return '<button class="card" style="text-align:left" data-act="d-client" data-k="'+esc(k)+'"><b>'+esc(o.name)+'</b><div class="small muted">'+o.n+(o.n===1?' dieta':' dietas')+(o.last?' · última '+fmtDate(o.last):'')+'</div></button>'}).join('')+'</div>';
+}
+function viewDiet(){
+  var v=$('view');
+  if(DH===null){v.innerHTML='<h2>Dietas</h2><p class="muted">Cargando…</p>';ddb('readonly',function(st){return st.get('h')}).then(function(x){dtSetH(x||[]);if(S.ui.tab==='diet')viewDiet()});return}
+  var d=S.ui.did&&dtCur();
+  if(d){var p=pat(d.pid);
+    var h='<div class="bar"><button class="btn" data-act="d-back">← '+esc(p.name)+'</button><button class="btn primary" data-act="d-pdf">Descargar PDF</button></div>'+
+      '<div class="card"><div class="row2"><label class="field">Dieta nº<input data-f="k" value="'+esc(d.k)+'"></label><label class="field">Fecha<input type="date" data-f="d" value="'+esc(d.d)+'"></label><label class="field">Peso (kg)<input inputmode="decimal" data-f="w" value="'+esc(d.w||'')+'"></label></div><label class="field">Añadido al título (opcional)<input data-f="x" value="'+esc(d.x||'')+'" placeholder="Semana previa campeonato"></label></div>'+
+      '<div class="card"><b>Todas las cantidades</b><div class="bar"><button class="btn sm" data-act="d-all" data-f="0.9">−10%</button><button class="btn sm" data-act="d-all" data-f="0.95">−5%</button><button class="btn sm" data-act="d-all" data-f="1.05">+5%</button><button class="btn sm" data-act="d-all" data-f="1.1">+10%</button><button class="btn sm" data-act="d-undo"'+(DUNDO&&DUNDO.id===d.id?'':' disabled')+'>Deshacer</button></div><p class="small muted">Cambia los gramos y ml de 20 en adelante, redondeando a 5. No toca suplementos ni cazos.</p></div>'+
+      d.b.map(dtBlockEdit).join('')+
+      '<div class="card"><div class="bar"><button class="btn" data-act="d-addmeal">+ Comida</button><button class="btn" data-act="d-addver">+ Título de versión</button><button class="btn" data-act="d-dupall">Duplicar todo como otra versión</button></div></div>'+
+      '<div class="card"><div class="field"><label>Notas · una por línea</label><textarea data-f="o" rows="'+dtRows(d.o)+'">'+esc((d.o||[]).join('\n'))+'</textarea><select data-bank="o">'+dtOpt(dtBank().notas)+'</select></div></div>'+
+      '<div class="bar"><button class="btn primary" data-act="d-pdf">Descargar PDF</button></div>';
+    v.innerHTML=h;return;
+  }
+  if(S.ui.dk){var m=dtNames()[S.ui.dk];
+    if(!m){S.ui.dk=null;viewDiet();return}
+    var all=dtMine(S.ui.dk).map(function(x){return {d:x.d,id:x.id,o:x}}).concat((DHI[S.ui.dk]?DHI[S.ui.dk].ids:[]).map(function(i){return {d:DH[i].d,h:i,o:DH[i]}})).sort(function(a,b){return b.d.localeCompare(a.d)});
+    v.innerHTML='<div class="bar"><button class="btn" data-act="d-back">← Todos</button><h2>'+esc(m.name)+'</h2></div><div class="bar">'+(all[0]?'<button class="btn primary" data-act="d-from" data-ref="'+(all[0].id?'m'+all[0].id:'h'+all[0].h)+'">Nueva a partir de la última</button>':'')+'<button class="btn" data-act="d-blank">Nueva en blanco</button></div>'+
+    all.map(function(a){var ref=a.id?'m'+a.id:'h'+a.h,o=a.o,w=/\((\d{2,3}(?:[.,]\d)?)\s*kg/i.exec(o.t||''),kg=o.w||(w&&w[1]);
+      return '<div class="card"><b>Dieta '+esc(o.k||'')+'</b> <span class="muted small">'+esc(a.d?fmtDate(a.d):'sin fecha')+(kg?' · '+esc(kg)+' kg':'')+(o.x?' · '+esc(o.x):'')+(a.id?' · hecha en la app':'')+'</span><div class="bar">'+
+        (a.id?'<button class="btn sm primary" data-act="d-edit" data-id="'+a.id+'">Editar</button>':'<button class="btn sm" data-act="d-see" data-ref="'+ref+'">'+(DSEE===ref?'Cerrar':'Ver')+'</button>')+
+        '<button class="btn sm" data-act="d-from" data-ref="'+ref+'">Usar como base</button><button class="btn sm" data-act="d-pdfref" data-ref="'+ref+'">PDF</button>'+
+        (a.id?'<button class="btn sm danger" data-act="d-del" data-id="'+a.id+'">'+(T.confirm==='dd'+a.id?'¿Seguro?':'Borrar')+'</button>':'')+'</div>'+(DSEE===ref?(o.t?'<p class="small muted">'+esc(o.t)+'</p>':'')+dtView(o):'')+'</div>'}).join('');
+    return;
+  }
+  v.innerHTML='<div class="bar"><h2>Dietas</h2><span class="muted small">'+((DH.length+S.diets.length)||'')+'</span></div>'+
+    (DH.length?'':'<div class="card"><p>Para tener las dietas antiguas, carga el archivo de historial de dietas una vez en cada dispositivo.</p><div class="field"><label for="imp-dhist">Archivo de historial de dietas</label><input type="file" id="imp-dhist" accept=".json,application/json"></div></div>')+
+    '<div class="bar"><label class="grow">Buscar cliente, o escribir uno nuevo<input type="search" id="d-q" value="'+esc(DQ)+'"></label><button class="btn primary" data-act="d-newname">Dieta nueva</button></div><div id="d-list">'+dtList()+'</div>'+
+    (DH.length?'<details class="acc"><summary>Cambiar el archivo de historial</summary><p><input type="file" id="imp-dhist" accept=".json,application/json"></p></details>':'');
+}
+function dtByRef(ref){return ref[0]==='m'?S.diets.filter(function(d){return d.id===ref.slice(1)})[0]:DH[+ref.slice(1)]}
+function dtClick(a,el){
+  if(a.slice(0,2)!=='d-')return false;
+  var id=el.getAttribute('data-id'),ref=el.getAttribute('data-ref'),i=+el.getAttribute('data-i'),d=dtCur(),top=false;
+  if(a==='d-client'){S.ui.dk=el.getAttribute('data-k');DSEE=null;top=true}
+  else if(a==='d-back'){if(S.ui.did)S.ui.did=null;else S.ui.dk=null;top=true}
+  else if(a==='d-newname'){var n=DQ.trim();if(!n){toast('Escribe el nombre del cliente en el buscador');$('d-q').focus();return true}var k=normN(n),m=dtNames()[k];if(m){S.ui.dk=k}else{dtNew(n);return true}}
+  else if(a==='d-blank'){dtNew(dtNames()[S.ui.dk].name);return true}
+  else if(a==='d-from'){dtNew(dtNames()[S.ui.dk].name,dtByRef(ref));toast('Copia creada con fecha de hoy');return true}
+  else if(a==='d-edit'){S.ui.did=id;DUNDO=null;top=true}
+  else if(a==='d-see'){DSEE=DSEE===ref?null:ref}
+  else if(a==='d-pdfref'){var x=dtByRef(ref);dtPdf(x,dtNames()[S.ui.dk].name);return true}
+  else if(a==='d-pdf'){dtPdf(d,pat(d.pid).name);return true}
+  else if(a==='d-del'){if(T.confirm==='dd'+id){S.diets=S.diets.filter(function(x){return x.id!==id});BANK=null;T.confirm=null}else setConfirm('dd'+id)}
+  else if(a==='d-all'){dtSnap();d.b.forEach(function(b){if(b.v===undefined)dtScale(b,+el.getAttribute('data-f'))})}
+  else if(a==='d-meal'){dtSnap();dtScale(d.b[i],+el.getAttribute('data-f'))}
+  else if(a==='d-undo'){if(DUNDO&&DUNDO.id===d.id){d.b=DUNDO.b;d.o=DUNDO.o;DUNDO=null}}
+  else if(a==='d-up'){if(i>0){dtSnap();d.b.splice(i-1,0,d.b.splice(i,1)[0])}}
+  else if(a==='d-down'){if(i<d.b.length-1){dtSnap();d.b.splice(i+1,0,d.b.splice(i,1)[0])}}
+  else if(a==='d-bdel'){if(T.confirm==='db'+i){dtSnap();d.b.splice(i,1);T.confirm=null}else setConfirm('db'+i)}
+  else if(a==='d-bcopy'){dtSnap();d.b.splice(i+1,0,dtCopyObj(d.b[i]))}
+  else if(a==='d-gadd'){dtSnap();var b=d.b[i];if(b.g)b.g.push([]);else{b.g=[[],[]];if(!b.s)b.s='Combinar algo del grupo A con algo del grupo B'}}
+  else if(a==='d-addmeal'){dtSnap();d.b.push({h:'',l:[]})}
+  else if(a==='d-addver'){dtSnap();d.b.push({v:'SI ENTRENAS DE TARDE'})}
+  else if(a==='d-dupall'){dtSnap();var c=dtCopyObj(d.b.filter(function(b){return b.v===undefined}));if(!d.b.some(function(b){return b.v!==undefined}))d.b.unshift({v:'SI ENTRENAS DE MAÑANA'});d.b=d.b.concat([{v:'SI ENTRENAS DE TARDE'}],c);toast('Versión añadida al final')}
+  else return true;
+  save();render();if(top)window.scrollTo(0,0);return true;
+}
+function dtSplit(v){return v.split('\n').filter(function(x){return x.trim()})}
+document.addEventListener('input',function(e){
+  var el=e.target;
+  if(el.id==='d-q'){DQ=el.value;$('d-list').innerHTML=dtList();return}
+  var f=el.getAttribute&&el.getAttribute('data-f');if(!f||S.ui.tab!=='diet'||el.tagName==='BUTTON')return;
+  var d=dtCur();if(!d)return;var i=el.getAttribute('data-i');
+  if(i===null){if(f==='o')d.o=dtSplit(el.value);else d[f]=el.value;delete d.t}
+  else{var b=d.b[+i];if(f==='g')b.g[+el.getAttribute('data-j')]=dtSplit(el.value);else if(f==='l')b.l=dtSplit(el.value);else b[f]=el.value}
+  save();
+});
+document.addEventListener('change',function(e){
+  var el=e.target;
+  if(el.id==='imp-dhist'&&el.files[0]){toast('Cargando…');readJson(el.files[0],function(o){if(!o||o.app!=='bodysporttrain-dietas'){toast('Ese archivo no es un historial de dietas');return}
+    dtSetH(o.items);DQ='';if(o.head&&!S.cfg.head){S.cfg.head=o.head;save()}
+    ddb('readwrite',function(st){st.put(o.items,'h')}).then(function(ok){toast(ok?o.items.length+' dietas cargadas':'Cargadas, pero este navegador no las puede guardar')});viewDiet()});return}
+  var kind=el.getAttribute&&el.getAttribute('data-bank');
+  if(kind&&el.value){var d=dtCur(),t=el.value,area=el.parentNode.querySelector('textarea'),i=+el.getAttribute('data-i');
+    area.value=(area.value.trim()?area.value.replace(/\s+$/,'')+'\n':'')+t;area.rows=dtRows(dtSplit(area.value));el.value='';
+    area.dispatchEvent(new Event('input',{bubbles:true}))}
+});
+function dtPdf(d,name){
+  if(!window.jspdf){toast('No se ha podido cargar el generador de PDF. Revisa la conexión.');return}
+  var doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'}),M=18,W=174,BOT=282,y=0;
+  function cl(t){return String(t==null?'':t).replace(/[→➔]/g,'->').replace(/[^\x20-\x7E\u00A0-\u00FF€“”‘’–—…•]/g,'')}
+  function font(sz,bold){doc.setFont('helvetica',bold?'bold':'normal');doc.setFontSize(sz);doc.setTextColor(20,20,20)}
+  function head(){
+    var yy=14;doc.setTextColor(0,64,72);doc.setFont('helvetica','bold');doc.setFontSize(17);doc.text('Body Sport',192,yy,{align:'right'});
+    font(8);dtSplit(S.cfg.head||'').forEach(function(t){yy+=3.6;doc.text(cl(t),192,yy,{align:'right'})});
+    try{var p=doc.getImageProperties(BRAND_LOGO.d),h=15,w=h*p.width/p.height;if(w>60){w=60;h=w*p.height/p.width}doc.addImage(BRAND_LOGO.d,'PNG',M,10,w,h)}catch(e){}
+    y=Math.max(yy,26)+9;
+  }
+  function need(h){if(y+h>BOT){doc.addPage();head()}}
+  function under(t,x,yy){doc.text(t,x,yy);doc.setDrawColor(20,20,20);doc.setLineWidth(.25);doc.line(x,yy+.8,x+doc.getTextWidth(t),yy+.8)}
+  function para(t,sz,bold,indent){font(sz,bold);var ls=doc.splitTextToSize(cl(t),W-(indent||0));ls.forEach(function(l){need(5);font(sz,bold);doc.text(l,M+(indent||0),y);y+=4.6})}
+  head();
+  font(13,1);doc.splitTextToSize(cl(dtTitle(d,name)),W).forEach(function(l){under(l,M,y);y+=6});y+=2;
+  d.b.forEach(function(b){
+    if(b.v!==undefined){need(30);y+=3;font(11.5,1);var t=cl(b.v).toUpperCase();under(t,105-doc.getTextWidth(t)/2,y);y+=8;return}
+    if(b.h){need(24);y+=2;font(10.5,1);var hs=doc.splitTextToSize(cl(b.h+(b.s?': '+b.s:'')),W);hs.forEach(function(l){under(l,M,y);y+=5});y+=1}
+    if(b.g&&b.g.some(function(c){return c.length})){
+      var nc=b.g.length,cw=W/nc,n=0;b.g.forEach(function(c){n=Math.max(n,c.length)});
+      var row=function(cells,hdr){
+        font(9.5,hdr);var ls=cells.map(function(c){return doc.splitTextToSize(cl(c),cw-4)}),h=Math.max.apply(null,ls.map(function(l){return l.length}))*4.2+3;
+        if(y+h>BOT){doc.addPage();head();if(!hdr)row(b.g.map(function(c,j){return 'Grupo '+'ABCD'[j]}),true)}
+        font(9.5,hdr);doc.setDrawColor(40,40,40);doc.setLineWidth(.2);
+        for(var j=0;j<nc;j++){doc.rect(M+j*cw,y-3.6,cw,h);ls[j].forEach(function(l,k){doc.text(l,hdr?M+j*cw+cw/2:M+j*cw+2,y+k*4.2,hdr?{align:'center'}:undefined)})}
+        y+=h;
+      };
+      need(18);row(b.g.map(function(c,j){return 'Grupo '+'ABCD'[j]}),true);
+      for(var r=0;r<n;r++)row(b.g.map(function(c){return c[r]||''}));
+      y+=1;
+    }
+    (b.l||[]).forEach(function(t){para(t,9.8,/^opciones/i.test(t))});
+    y+=3;
+  });
+  if((d.o||[]).length){need(20);y+=2;font(10.5,1);under('NOTAS:',M,y);y+=6;d.o.forEach(function(t){need(5);font(9.8);doc.text('•',M+2,y);para(t,9.8,false,7)})}
+  var file='Dieta '+(d.k||'')+'. '+name+'. '+(d.d?fmtDate(d.d).replace(/\//g,'-'):'')+'.pdf';
+  saveFile(file.replace(/[^\p{L}\p{N} ._()-]/gu,'').replace(/ +/g,' '),doc.output('blob'));
 }
 /* ---------- entrenamientos ---------- */
 var TR_NOTAS=['Los descansos entre series y ejercicios serán de 1 minuto a 1 minuto y medio.','Realizar estiramientos de los grupos musculares trabajados al finalizar.','Hacer calentamiento específico de los grupos musculares a entrenar ese día.','Hacer 30-35 minutos de cardio al finalizar la musculación.'];
