@@ -242,9 +242,11 @@ document.addEventListener('change',function(e){if(e.target.id!=='imp-hist'||!e.t
 function viewClients(){
   var l=S.patients.slice().sort(function(a,b){return a.name.localeCompare(b.name,'es')});
   var h='<div class="bar"><h2>Clientes</h2></div><div class="card"><div class="bar"><label class="grow">Nombre del cliente nuevo<input id="cl-new"></label><button class="btn primary" data-act="cl-add">Añadir cliente</button></div></div>';
+  if(T.fi&&pat(T.fi))h+=fiForm(pat(T.fi));
+  h+='<details class="card"><summary><b>Altas desde el formulario</b></summary><p class="small muted">Envía el enlace al cliente. Cuando te llegue su correo, cópialo entero y pégalo aquí.</p><div class="bar"><button class="btn" data-act="fi-link">Copiar enlace del formulario</button><a class="btn" href="registro.html" target="_blank" rel="noopener">Ver formulario</a></div><label class="field">Correo recibido<textarea id="fi-paste"></textarea></label><div class="bar"><button class="btn primary" data-act="fi-import">Dar de alta</button></div></details>';
   if(!l.length)h+='<div class="empty">Todavía no hay clientes. Añade el primero.</div>';
   h+='<div class="cols">'+l.map(function(p){var t=trOf(p.id),w=t[0]?trWeek(t[0]):0;
-    return '<div class="card"><h3>'+esc(p.name)+'</h3><p class="small muted">'+(t[0]?t.length+(t.length===1?' tabla':' tablas')+' · última: '+fmtDate(t[0].date)+(w>t[0].weeks?' (terminada)':w?' (semana '+w+' de '+t[0].weeks+')':''):'Sin tablas todavía')+'</p><div class="bar"><button class="btn primary" data-act="cl-diet" data-id="'+p.id+'">Dietas</button><button class="btn" data-act="cl-seg" data-id="'+p.id+'">Seguimiento</button><button class="btn" data-act="cl-open" data-id="'+p.id+'">Entrenamientos</button><button class="btn sm danger" data-act="cl-del" data-id="'+p.id+'">'+(T.confirm==='cl'+p.id?'Pulsa otra vez para borrar':'Borrar')+'</button></div></div>'}).join('')+'</div>';
+    return '<div class="card"><h3>'+esc(p.name)+'</h3>'+(p.svc?'<span class="tag">'+SVC[p.svc]+'</span>':'')+'<p class="small muted">'+(t[0]?t.length+(t.length===1?' tabla':' tablas')+' · última: '+fmtDate(t[0].date)+(w>t[0].weeks?' (terminada)':w?' (semana '+w+' de '+t[0].weeks+')':''):'Sin tablas todavía')+'</p><div class="bar"><button class="btn primary" data-act="cl-diet" data-id="'+p.id+'">Dietas</button><button class="btn" data-act="cl-seg" data-id="'+p.id+'">Seguimiento</button><button class="btn" data-act="fi-open" data-id="'+p.id+'">Ficha</button><button class="btn" data-act="cl-open" data-id="'+p.id+'">Entrenamientos</button><button class="btn sm danger" data-act="cl-del" data-id="'+p.id+'">'+(T.confirm==='cl'+p.id?'Pulsa otra vez para borrar':'Borrar')+'</button></div></div>'}).join('')+'</div>';
   $('view').innerHTML=h;
 }
 function viewSettings(){
@@ -279,7 +281,7 @@ function readJson(file,fn){var rd=new FileReader();rd.onload=function(){try{fn(J
 document.addEventListener('click',function(e){
   var el=e.target.closest('[data-act]');if(!el)return;
   if(el.getAttribute('data-act')==='tab')DQ='';var a=el.getAttribute('data-act'),id=el.getAttribute('data-id');
-  if(trClick(a,el)||dtClick(a,el)||sgClick(a,el))return;
+  if(trClick(a,el)||dtClick(a,el)||sgClick(a,el)||fiClick(a,el))return;
   if(a==='h-see'){var i=+el.getAttribute('data-i');HOPEN=HOPEN===i?-1:i;$('h-list').innerHTML=histList();return}
   if(a==='h-use'){histUse(H[+el.getAttribute('data-i')]);return}
   if(a==='h-clear'){if(T.confirm==='hclear'){T.confirm=null;H=[];hdb('readwrite',function(st){st.delete('h')});render()}else setConfirm('hclear');if(S.ui.tab==='hist')viewHist();return}
@@ -753,6 +755,34 @@ function sgPdf(name){
   saveFile(('Seguimiento '+name+' '+todayISO()+'.pdf').replace(/[^\p{L}\p{N} ._()-]/gu,''),doc.output('blob'));
 }
 document.addEventListener('input',function(e){if(e.target.id==='s-q'){DQ=e.target.value;$('s-list').innerHTML=sgList()}});
+/* ---------- fichas de cliente ---------- */
+var FF=[['tel','Teléfono','tel'],['mail','Correo electrónico','email'],['nac','Fecha de nacimiento','date'],['cm','Altura (cm)','number'],['kg','Peso actual (kg)','number'],['obj','Objetivo','area'],['trab','Trabajo y horario','area'],['dias','Días de entrenamiento por semana','text'],['alerg','Alergias o intolerancias','area'],['nogusta','Alimentos que no te gustan','area'],['salud','Lesiones, enfermedades o medicación','area'],['obs','Algo más que quieras contarnos','area']];
+var SVC={dieta:'Dieta',entreno:'Entrenamiento',ambos:'Dieta y entrenamiento'};
+function fiForm(p){
+  var x=p.ficha||{};
+  return '<div class="card"><h3>Ficha de '+esc(p.name)+'</h3><label class="field">Quiere<select id="fi-svc"><option value="">Sin indicar</option>'+Object.keys(SVC).map(function(k){return '<option value="'+k+'"'+(p.svc===k?' selected':'')+'>'+SVC[k]+'</option>'}).join('')+'</select></label>'+
+    FF.map(function(f){var v=x[f[0]]!=null?x[f[0]]:f[0]==='cm'&&p.cm?p.cm:'';return '<label class="field">'+f[1].replace('que no te gustan','que no le gustan').replace('que quieras contarnos','')+(f[2]==='area'?'<textarea id="fi-'+f[0]+'" style="min-height:56px">'+esc(v)+'</textarea>':'<input id="fi-'+f[0]+'" type="'+f[2]+'" value="'+esc(v)+'">')+'</label>'}).join('')+
+    '<div class="bar"><button class="btn primary" data-act="fi-save">Guardar ficha</button><button class="btn" data-act="fi-close">Cerrar</button></div></div>';
+}
+function fiImport(text){
+  var m=/BSF1:([A-Za-z0-9+\/=\s>]+):FIN/.exec(text||''),o;
+  if(m)try{o=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[1].replace(/[\s>]/g,'')),function(c){return c.charCodeAt(0)})))}catch(e){o=null}
+  if(!o||!o.n){toast('No encuentro la ficha. Copia el correo entero, con el código.');return}
+  var p=dtPatient(String(o.n).slice(0,80));p.ficha=p.ficha||{};
+  FF.forEach(function(f){if(o[f[0]])p.ficha[f[0]]=String(o[f[0]]).slice(0,300)});
+  p.ficha.consent=String(o.f||'');if(SVC.hasOwnProperty(o.svc))p.svc=o.svc;if(+o.cm)p.cm=+o.cm;
+  if(+o.kg){var d=/^\d{4}-\d\d-\d\d$/.test(o.f)?o.f:todayISO();p.seg=p.seg||[];if(!p.seg.some(function(r){return r.date===d}))p.seg.push({id:uid(),date:d,kg:+o.kg,cm:+o.cm||undefined})}
+  T.fi=p.id;save();render();window.scrollTo(0,0);toast('Cliente guardado');
+}
+function fiClick(a,el){
+  if(a.slice(0,3)!=='fi-')return false;
+  if(a==='fi-open'){T.fi=el.getAttribute('data-id');render();window.scrollTo(0,0)}
+  else if(a==='fi-close'){T.fi=null;render()}
+  else if(a==='fi-save'){var p=pat(T.fi);p.ficha=p.ficha||{};FF.forEach(function(f){p.ficha[f[0]]=$('fi-'+f[0]).value.trim()});p.svc=$('fi-svc').value;if(+p.ficha.cm)p.cm=+p.ficha.cm;T.fi=null;save();render();toast('Ficha guardada')}
+  else if(a==='fi-import'){fiImport($('fi-paste').value)}
+  else if(a==='fi-link'){var u=new URL('registro.html',location.href).href;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(function(){toast('Enlace copiado')},function(){toast(u)})}
+  return true;
+}
 /* ---------- entrenamientos ---------- */
 var TR_NOTAS=['Los descansos entre series y ejercicios serán de 1 minuto a 1 minuto y medio.','Realizar estiramientos de los grupos musculares trabajados al finalizar.','Hacer calentamiento específico de los grupos musculares a entrenar ese día.','Hacer 30-35 minutos de cardio al finalizar la musculación.'];
 var TR_EX_RAW={
