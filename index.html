@@ -392,6 +392,10 @@ function dtBlockEdit(b,i){
     ((!b.g||b.g.length<3)?'<button class="btn sm" data-act="d-gadd" data-i="'+i+'">'+(b.g?'+ Grupo C':'+ Grupos A y B')+'</button>':'')+'<button class="btn sm" data-act="d-bcopy" data-i="'+i+'">Duplicar</button></div></div>';
   return h;
 }
+function dtAviso(p){
+  var x=p.ficha||{},l=[['alerg','Alergias'],['intol','Intolerancias'],['nogusta','No le gusta'],['gusta','Le gusta'],['supl','Suplementos']].filter(function(f){return x[f[0]]});
+  return l.length?'<div class="card" style="border:2px solid var(--warn)"><b>De su ficha</b>'+l.map(function(f){return '<div><b>'+f[1]+':</b> '+esc(x[f[0]])+'</div>'}).join('')+'</div>':'';
+}
 function dtView(d){
   return d.b.map(function(b){
     if(b.v!==undefined)return '<h3 style="text-align:center;margin-top:12px">'+esc(b.v)+'</h3>';
@@ -416,7 +420,7 @@ function viewDiet(){
     var h='<div class="bar"><button class="btn" data-act="d-back">← '+esc(p.name)+'</button><button class="btn primary" data-act="d-pdf">Descargar PDF</button></div>'+
       '<div class="card"><div class="row2"><label class="field">Dieta nº<input data-f="k" value="'+esc(d.k)+'"></label><label class="field">Fecha<input type="date" data-f="d" value="'+esc(d.d)+'"></label><label class="field">Peso (kg)<input inputmode="decimal" data-f="w" value="'+esc(d.w||'')+'"></label></div><label class="field">Añadido al título (opcional)<input data-f="x" value="'+esc(d.x||'')+'" placeholder="Semana previa campeonato"></label></div>'+
       '<div class="card"><b>Todas las cantidades</b><div class="bar"><button class="btn sm" data-act="d-all" data-f="0.9">−10%</button><button class="btn sm" data-act="d-all" data-f="0.95">−5%</button><button class="btn sm" data-act="d-all" data-f="1.05">+5%</button><button class="btn sm" data-act="d-all" data-f="1.1">+10%</button><button class="btn sm" data-act="d-undo"'+(DUNDO&&DUNDO.id===d.id?'':' disabled')+'>Deshacer</button></div><p class="small muted">Cambia los gramos y ml de 20 en adelante, redondeando a 5. No toca suplementos ni cazos.</p></div>'+
-      d.b.map(dtBlockEdit).join('')+
+      dtAviso(p)+d.b.map(dtBlockEdit).join('')+
       '<div class="card"><div class="bar"><button class="btn" data-act="d-addmeal">+ Comida</button><button class="btn" data-act="d-addver">+ Título de versión</button><button class="btn" data-act="d-dupall">Duplicar todo como otra versión</button></div></div>'+
       '<div class="card"><div class="field"><label>Notas · una por línea</label><textarea data-f="o" rows="'+dtRows(d.o)+'">'+esc((d.o||[]).join('\n'))+'</textarea><select data-bank="o">'+dtOpt(dtBank().notas)+'</select></div></div>'+
       '<div class="card" id="d-kcal">'+kCard(d)+'</div>'+
@@ -756,12 +760,14 @@ function sgPdf(name){
 }
 document.addEventListener('input',function(e){if(e.target.id==='s-q'){DQ=e.target.value;$('s-list').innerHTML=sgList()}});
 /* ---------- fichas de cliente ---------- */
-var FF=[['tel','Teléfono','tel'],['mail','Correo electrónico','email'],['nac','Fecha de nacimiento','date'],['cm','Altura (cm)','number'],['kg','Peso actual (kg)','number'],['obj','Objetivo','area'],['trab','Trabajo y horario','area'],['dias','Días de entrenamiento por semana','text'],['alerg','Alergias o intolerancias','area'],['nogusta','Alimentos que no te gustan','area'],['salud','Lesiones, enfermedades o medicación','area'],['obs','Algo más que quieras contarnos','area']];
+var FF=[["tel","Teléfono","tel","Tus datos"],["mail","Correo electrónico","email"],["nac","Fecha de nacimiento","date"],["cm","Altura (cm)","number"],["kg","Peso actual (kg)","number"],["obj","Objetivo","area"],["trab","Trabajo y horario","area"],["h_des","Desayuno: hora habitual","time","Comidas y horarios"],["c_des","Desayuno: qué se suele comer","area"],["h_mm","Media mañana: hora habitual","time"],["c_mm","Media mañana: qué se suele comer","area"],["h_com","Comida: hora habitual","time"],["c_com","Comida: qué se suele comer","area"],["h_mer","Merienda: hora habitual","time"],["c_mer","Merienda: qué se suele comer","area"],["h_cen","Cena: hora habitual","time"],["c_cen","Cena: qué se suele comer","area"],["gusta","Alimentos que gustan","area","Gustos y salud"],["nogusta","Alimentos que no gustan","area"],["alerg","Alergias","area"],["intol","Intolerancias","area"],["supl","Suplementos que toma (cuáles y cuándo)","area"],["salud","Lesiones, enfermedades o medicación","area"],["entrena","¿Entrena?","sino","Entrenamiento"],["dias","Cuántos días por semana","text"],["deporte","Qué entrenamiento o deporte y a qué hora","area"],["obs","Observaciones","area","Para terminar"]];
 var SVC={dieta:'Dieta',entreno:'Entrenamiento',ambos:'Dieta y entrenamiento'};
 function fiForm(p){
   var x=p.ficha||{};
   return '<div class="card"><h3>Ficha de '+esc(p.name)+'</h3><label class="field">Quiere<select id="fi-svc"><option value="">Sin indicar</option>'+Object.keys(SVC).map(function(k){return '<option value="'+k+'"'+(p.svc===k?' selected':'')+'>'+SVC[k]+'</option>'}).join('')+'</select></label>'+
-    FF.map(function(f){var v=x[f[0]]!=null?x[f[0]]:f[0]==='cm'&&p.cm?p.cm:'';return '<label class="field">'+f[1].replace('que no te gustan','que no le gustan').replace('que quieras contarnos','')+(f[2]==='area'?'<textarea id="fi-'+f[0]+'" style="min-height:56px">'+esc(v)+'</textarea>':'<input id="fi-'+f[0]+'" type="'+f[2]+'" value="'+esc(v)+'">')+'</label>'}).join('')+
+    FF.map(function(f){var v=x[f[0]]!=null?x[f[0]]:f[0]==='cm'&&p.cm?p.cm:'',id='fi-'+f[0];
+      var c=f[2]==='area'?'<textarea id="'+id+'" style="min-height:56px">'+esc(v)+'</textarea>':f[2]==='sino'?'<select id="'+id+'">'+['','Sí','No'].map(function(o){return '<option'+(v===o?' selected':'')+'>'+o+'</option>'}).join('')+'</select>':'<input id="'+id+'" type="'+f[2]+'" value="'+esc(v)+'">';
+      return (f[3]?'<h4 style="margin:14px 0 0">'+f[3]+'</h4>':'')+'<label class="field">'+f[1]+c+'</label>'}).join('')+
     '<div class="bar"><button class="btn primary" data-act="fi-save">Guardar ficha</button><button class="btn" data-act="fi-close">Cerrar</button></div></div>';
 }
 function fiImport(text){

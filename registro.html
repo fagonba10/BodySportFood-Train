@@ -7,7 +7,7 @@ main{max-width:620px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
 .card{background:#fff;border-radius:12px;padding:16px}
 h1{font-size:26px;margin:0}h1 span{color:#0d7a87}h2{font-size:19px;margin:0 0 10px}
 label.f{display:flex;flex-direction:column;gap:4px;margin-bottom:10px;font-size:14px;color:#46606a}
-input,textarea{font:inherit;padding:10px;border:1px solid #7f9a9f;border-radius:8px;background:#eef4f5;color:#0f2d33;max-width:100%;box-sizing:border-box}
+input,textarea,select{font:inherit;padding:10px;border:1px solid #7f9a9f;border-radius:8px;background:#eef4f5;color:#0f2d33;max-width:100%;box-sizing:border-box}
 textarea{min-height:64px}
 .svc{display:flex;flex-wrap:wrap;gap:8px}.svc label{flex:1 1 150px;border:2px solid #aabfc2;border-radius:10px;padding:12px;font-weight:600;display:flex;gap:8px;align-items:center}
 button,a.btn{font:inherit;font-weight:600;border:0;border-radius:8px;padding:12px 16px;background:#0d7a87;color:#fff;text-decoration:none;cursor:pointer;display:inline-block}
@@ -19,8 +19,6 @@ details{border-top:1px solid #aabfc2;padding:10px 0}summary{font-weight:600;curs
 <form id="f" class="card" novalidate>
 <h2>¿Qué quieres hacer?</h2>
 <div class="svc" role="radiogroup"><label><input type="radio" name="svc" value="dieta">Dieta</label><label><input type="radio" name="svc" value="entreno">Entrenamiento</label><label><input type="radio" name="svc" value="ambos">Las dos cosas</label></div>
-<h2 style="margin-top:16px">Tus datos</h2>
-<label class="f">Nombre y apellidos *<input id="nombre" autocomplete="name"></label>
 <div id="campos"></div>
 <p class="small">Si eres menor de 18 años, la ficha la debe enviar tu padre, madre o tutor.</p>
 <p class="small"><b>Protección de datos.</b> Responsable: Body Sport nutrición deportiva (bodysportnutricion@gmail.com). Usamos tus datos, incluidos los de salud, solo para preparar y seguir tu plan. No se ceden a terceros salvo obligación legal. Puedes pedir acceder, corregir o borrar tus datos en ese correo.</p>
@@ -31,21 +29,14 @@ details{border-top:1px solid #aabfc2;padding:10px 0}summary{font-weight:600;curs
 <div class="card" id="env" hidden><h2>Último paso: envíanos la ficha</h2><p>Todavía no nos ha llegado. Pulsa el botón y envía el correo tal como está.</p>
 <div class="bar"><a class="btn" id="send">Enviar por correo</a><button class="sec" id="copy" type="button">Copiar la ficha</button></div>
 <p class="small">Si no se abre el correo, copia la ficha y envíala a bodysportnutricion@gmail.com.</p><textarea id="txt" readonly style="width:100%;min-height:140px"></textarea></div>
-<div class="card"><h2>Horarios y tarifas</h2>
-<p><b>Fabián Barreiro</b>, dietista-nutricionista<br>Lunes a viernes, 9:30–14:30 y 16:00–19:00<br>Entrevista inicial 50 € · Revisión 30 €</p>
-<p><b>Julio</b><br>Lunes a viernes, 10:30–13:30 y 18:00–21:30 · Sábados, 10:00–14:00<br>Asesoramiento nutricional 25 € · Entrenamiento personalizado 25 € · Preparación de competición fitness 100 €/mes</p></div>
-<div class="card"><h2>Preguntas frecuentes</h2>
-<details><summary>¿Dónde estáis?</summary><p>En la calle Padre Gaite 1, bajo, en Pontevedra.</p></details>
-<details><summary>¿Cómo pido cita?</summary><p>Llamando al 886 21 22 72 o escribiendo a bodysportnutricion@gmail.com.</p></details>
-<details><summary>¿Cada cuánto son las revisiones?</summary><p>Lo habitual es cada 5 o 6 semanas; te lo indicamos en tu plan.</p></details>
-<details><summary>¿Los gramos de la dieta son en crudo o cocinado?</summary><p>Salvo que tu dieta diga otra cosa, las cantidades son con el alimento ya cocinado.</p></details>
-</div>
 </main>
 <script>
-var FF=[['tel','Teléfono','tel'],['mail','Correo electrónico','email'],['nac','Fecha de nacimiento','date'],['cm','Altura (cm)','number'],['kg','Peso actual (kg)','number'],['obj','Objetivo','area'],['trab','Trabajo y horario','area'],['dias','Días de entrenamiento por semana','text'],['alerg','Alergias o intolerancias','area'],['nogusta','Alimentos que no te gustan','area'],['salud','Lesiones, enfermedades o medicación','area'],['obs','Algo más que quieras contarnos','area']];
+var FF=[["tel","Teléfono","tel","Tus datos"],["mail","Correo electrónico","email"],["nac","Fecha de nacimiento","date"],["cm","Altura (cm)","number"],["kg","Peso actual (kg)","number"],["obj","Objetivo","area"],["trab","Trabajo y horario","area"],["h_des","Desayuno: hora habitual","time","Comidas y horarios"],["c_des","Desayuno: qué se suele comer","area"],["h_mm","Media mañana: hora habitual","time"],["c_mm","Media mañana: qué se suele comer","area"],["h_com","Comida: hora habitual","time"],["c_com","Comida: qué se suele comer","area"],["h_mer","Merienda: hora habitual","time"],["c_mer","Merienda: qué se suele comer","area"],["h_cen","Cena: hora habitual","time"],["c_cen","Cena: qué se suele comer","area"],["gusta","Alimentos que gustan","area","Gustos y salud"],["nogusta","Alimentos que no gustan","area"],["alerg","Alergias","area"],["intol","Intolerancias","area"],["supl","Suplementos que toma (cuáles y cuándo)","area"],["salud","Lesiones, enfermedades o medicación","area"],["entrena","¿Entrena?","sino","Entrenamiento"],["dias","Cuántos días por semana","text"],["deporte","Qué entrenamiento o deporte y a qué hora","area"],["obs","Observaciones","area","Para terminar"]];
 var SVC={dieta:'Dieta',entreno:'Entrenamiento',ambos:'Dieta y entrenamiento'};
 var box=document.getElementById('campos'),$=function(i){return document.getElementById(i)};
-box.innerHTML=FF.map(function(f){return '<label class="f">'+f[1]+(f[0]==='tel'?' *':'')+(f[2]==='area'?'<textarea id="'+f[0]+'"></textarea>':'<input id="'+f[0]+'" type="'+f[2]+'"'+(f[2]==='number'?' step="any" inputmode="decimal"':'')+'>')+'</label>'}).join('');
+box.innerHTML=FF.map(function(f){
+  var c=f[2]==='area'?'<textarea id="'+f[0]+'"></textarea>':f[2]==='sino'?'<select id="'+f[0]+'"><option value="">Elige…</option><option>Sí</option><option>No</option></select>':'<input id="'+f[0]+'" type="'+f[2]+'"'+(f[2]==='number'?' step="any" inputmode="decimal"':'')+'>';
+  return (f[3]?'<h2 style="margin-top:16px">'+f[3]+'</h2>':'')+(f[0]==='tel'?'<label class="f">Nombre y apellidos *<input id="nombre" autocomplete="name"></label>':'')+'<label class="f">'+f[1]+(f[0]==='tel'?' *':'')+c+'</label>'}).join('');
 function b64(s){return btoa(String.fromCharCode.apply(null,new TextEncoder().encode(s)))}
 $('f').addEventListener('submit',function(e){
   e.preventDefault();var svc=document.querySelector('[name=svc]:checked'),o={n:$('nombre').value.trim()},miss='';
