@@ -501,29 +501,35 @@ function dtPdf(d,name){
   function head(){y=pdfHead(doc,M,d)}
   function need(h){if(y+h>BOT){doc.addPage();head()}}
   function under(t,x,yy){doc.text(t,x,yy);doc.setDrawColor(20,20,20);doc.setLineWidth(.25);doc.line(x,yy+.8,x+doc.getTextWidth(t),yy+.8)}
+  function bar(t,sz,gray,center,white){
+    font(sz,1);var ls=doc.splitTextToSize(cl(t),W-5),h=ls.length*sz*.42+3;need(h+2);font(sz,1);
+    doc.setFillColor(gray,gray,gray);doc.rect(M,y-4.4,W,h,'F');if(white)doc.setTextColor(255,255,255);
+    ls.forEach(function(l,i){doc.text(l,center?105:M+2.5,y+i*sz*.42,center?{align:'center'}:undefined)});
+    doc.setTextColor(20,20,20);y+=h+1.6;
+  }
   function para(t,sz,bold,indent){font(sz,bold);var ls=doc.splitTextToSize(cl(t),W-(indent||0));ls.forEach(function(l){need(5);font(sz,bold);doc.text(l,M+(indent||0),y);y+=4.6})}
   head();
-  font(13,1);doc.splitTextToSize(cl(dtTitle(d,name)),W).forEach(function(l){under(l,M,y);y+=6});y+=2;
+  y+=1;bar(dtTitle(d,name),12.5,190);y+=2;
   d.b.forEach(function(b){
-    if(b.v!==undefined){need(30);y+=3;font(11.5,1);var t=cl(b.v).toUpperCase();under(t,105-doc.getTextWidth(t)/2,y);y+=8;return}
-    if(b.h){need(24);y+=2;font(10.5,1);var hs=doc.splitTextToSize(cl(b.h+(b.s?': '+b.s:'')),W);hs.forEach(function(l){under(l,M,y);y+=5});y+=1}
+    if(b.v!==undefined){need(34);y+=3;bar(String(b.v).toUpperCase(),11,85,true,true);y+=2;return}
+    if(b.h){need(30);y+=2;bar(b.h+(b.s?': '+b.s:''),10.2,220)}
     if(b.g&&b.g.some(function(c){return c.length})){
       var nc=b.g.length,cw=W/nc,n=0;b.g.forEach(function(c){n=Math.max(n,c.length)});
-      var row=function(cells,hdr){
+      var row=function(cells,hdr,alt){
         font(9.5,hdr);var ls=cells.map(function(c){return doc.splitTextToSize(cl(c),cw-4)}),h=Math.max.apply(null,ls.map(function(l){return l.length}))*4.2+3;
         if(y+h>BOT){doc.addPage();head();if(!hdr)row(b.g.map(function(c,j){return 'Grupo '+'ABCD'[j]}),true)}
         font(9.5,hdr);doc.setDrawColor(40,40,40);doc.setLineWidth(.2);
-        for(var j=0;j<nc;j++){doc.rect(M+j*cw,y-3.6,cw,h);ls[j].forEach(function(l,k){doc.text(l,hdr?M+j*cw+cw/2:M+j*cw+2,y+k*4.2,hdr?{align:'center'}:undefined)})}
+        for(var j=0;j<nc;j++){if(hdr||alt){var g=hdr?200:242;doc.setFillColor(g,g,g);doc.rect(M+j*cw,y-3.6,cw,h,'F')}doc.rect(M+j*cw,y-3.6,cw,h);ls[j].forEach(function(l,k){doc.text(l,hdr?M+j*cw+cw/2:M+j*cw+2,y+k*4.2,hdr?{align:'center'}:undefined)})}
         y+=h;
       };
       need(18);row(b.g.map(function(c,j){return 'Grupo '+'ABCD'[j]}),true);
-      for(var r=0;r<n;r++)row(b.g.map(function(c){return c[r]||''}));
+      for(var r=0;r<n;r++)row(b.g.map(function(c){return c[r]||''}),false,r%2===1);
       y+=1;
     }
     (b.l||[]).forEach(function(t){para(t,9.8,/^opciones/i.test(t))});
     y+=3;
   });
-  if((d.o||[]).length){need(20);y+=2;font(10.5,1);under('NOTAS:',M,y);y+=6;d.o.forEach(function(t){need(5);font(9.8);doc.text('•',M+2,y);para(t,9.8,false,7)})}
+  if((d.o||[]).length){need(20);y+=2;bar('NOTAS',10.5,220);d.o.forEach(function(t){need(5);font(9.8);doc.text('•',M+2,y);para(t,9.8,false,7)})}
   if(S.cfg.pdfk){var K=kDiet(d);if(K.days.length){need(10+K.days.length*6);y+=4;K.days.forEach(function(x){para((x.name?x.name+': ':'')+'Aporte aproximado '+kN(x.t.k)+' kcal/día · Proteína '+kN(x.t.p)+' g · Hidratos '+kN(x.t.c)+' g · Grasa '+kN(x.t.f)+' g',9.8,true)})}}
   var file='Dieta '+(d.k||'')+'. '+name+'. '+(d.d?fmtDate(d.d).replace(/\//g,'-'):'')+'.pdf';
   saveFile(file.replace(/[^\p{L}\p{N} ._()-]/gu,'').replace(/ +/g,' '),doc.output('blob'));
