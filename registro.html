@@ -14,21 +14,43 @@ button,a.btn{font:inherit;font-weight:600;border:0;border-radius:8px;padding:12p
 .sec{background:#e4edee;color:#0f2d33}
 details{border-top:1px solid #aabfc2;padding:10px 0}summary{font-weight:600;cursor:pointer}
 .small{font-size:13px;color:#46606a}.err{color:#a3262a;font-weight:600}.bar{display:flex;flex-wrap:wrap;gap:8px}
+.top{display:flex;gap:12px;align-items:center}.top img{border-radius:12px;border:1px solid #aabfc2}.top h1{font-size:22px;line-height:1.1}
+[hidden]{display:none!important}
+.track{height:8px;border-radius:8px;background:#fff;overflow:hidden;margin-top:4px}.track i{display:block;height:100%;background:#0d7a87;transition:width .25s}
+.card{border-radius:18px;padding:20px 16px}h2{font-size:22px}
+input,textarea,select{width:100%;min-height:48px;border-radius:12px}input[type=radio],input[type=checkbox]{width:22px;height:22px;min-height:0;flex:none;accent-color:#0d7a87}
+input:focus,textarea:focus{outline:3px solid #0d7a8755;border-color:#0d7a87;background:#fff}
+button,a.btn{min-height:50px;border-radius:12px}a.btn{display:inline-flex;align-items:center}
+.svc{flex-direction:column}.svc label{flex:none;align-items:center;gap:14px;border-radius:16px;padding:16px 14px;cursor:pointer}
+.svc label:has(input:checked){border-color:#0d7a87;background:#e2f1f2}
+.svc input{position:absolute;opacity:0}.svc label:focus-within{outline:3px solid #0d7a8755}
+.em{font-size:30px}.svc b{display:block;font-size:18px}.svc small{display:block;font-weight:400;color:#46606a;font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{background:#eef4f5;color:#0f2d33;border:1px solid #7f9a9f;border-radius:999px;min-height:44px;padding:8px 14px;font-weight:500;text-align:left}
+.chips button[aria-pressed="true"]{background:#0d7a87;border-color:#0d7a87;color:#fff;font-weight:700}
+.meal{border:1px solid #aabfc2;border-radius:14px;padding:12px;margin-bottom:10px}.meal h3{margin:0 0 8px;font-size:17px}
+.okl{display:flex;gap:10px;align-items:flex-start;font-weight:600;border:2px solid #aabfc2;border-radius:14px;padding:12px}
+.nav{display:flex;gap:10px;margin-top:16px;position:sticky;bottom:0;background:#fff;padding:10px 0 2px}.nav button{flex:1}.nav #prev{flex:0 0 100px}
 </style></head><body><main>
-<div><h1>Body Sport <span>nutrición deportiva</span></h1><div class="small">C/ Padre Gaite 1, bajo · Pontevedra · 886 21 22 72</div></div>
+<div class="top"><img src="icon-192.png?v=2" alt="" width="56" height="56"><div><h1>Body Sport <span>nutrición deportiva</span></h1><div class="small">C/ Padre Gaite 1, bajo · Pontevedra · 886 21 22 72</div></div></div>
+<div id="prog"><div class="small" id="paso" aria-live="polite"></div><div class="track"><i id="fill"></i></div></div>
 <form id="f" class="card" novalidate>
-<h2>¿Qué quieres hacer?</h2>
-<div class="svc" role="radiogroup"><label><input type="radio" name="svc" value="dieta">Dieta</label><label><input type="radio" name="svc" value="entreno">Entrenamiento</label><label><input type="radio" name="svc" value="ambos">Las dos cosas</label></div>
+<section class="step" data-t="Empezamos">
+<h2>¡Hola! ¿Qué quieres hacer?</h2>
+<p class="small">Son unos minutos. Contesta lo que sepas; solo el nombre y el teléfono son obligatorios.</p>
+<div class="svc" role="radiogroup"><label><input type="radio" name="svc" value="dieta"><span class="em" aria-hidden="true">🍽️</span><span><b>Dieta</b><small>Plan de comidas a tu medida</small></span></label><label><input type="radio" name="svc" value="entreno"><span class="em" aria-hidden="true">🏋️</span><span><b>Entrenamiento</b><small>Tabla de ejercicios</small></span></label><label><input type="radio" name="svc" value="ambos"><span class="em" aria-hidden="true">💪</span><span><b>Las dos cosas</b><small>Dieta y entrenamiento</small></span></label></div>
+</section>
 <div id="campos"></div>
+<section class="step" id="legal" data-t="Para terminar">
 <p class="small">Si eres menor de 18 años, la ficha la debe enviar tu padre, madre o tutor.</p>
 <p class="small"><b>Protección de datos.</b> Responsable: Body Sport nutrición deportiva (bodysportnutricion@gmail.com). Usamos tus datos, incluidos los de salud, solo para preparar y seguir tu plan. No se ceden a terceros salvo obligación legal. Puedes pedir acceder, corregir o borrar tus datos en ese correo.</p>
-<label><input type="checkbox" id="ok"> He leído lo anterior y consiento el tratamiento de mis datos *</label>
-<p class="err" id="err" hidden></p>
-<p><button type="submit">Preparar mi ficha</button></p>
+<label class="okl"><input type="checkbox" id="ok"> He leído lo anterior y consiento el tratamiento de mis datos *</label>
+</section>
+<p class="err" id="err" role="alert" hidden></p>
+<div class="nav"><button type="button" class="sec" id="prev">Atrás</button><button type="button" id="next">Siguiente</button><button type="submit" id="fin">Preparar mi ficha</button></div>
 </form>
 <div class="card" id="env" hidden><h2>Último paso: envíanos la ficha</h2><p>Todavía no nos ha llegado. Pulsa el botón y envía el correo tal como está.</p>
 <div class="bar"><a class="btn" id="send">Enviar por correo</a><button class="sec" id="copy" type="button">Copiar la ficha</button></div>
-<p class="small">Si no se abre el correo, copia la ficha y envíala a bodysportnutricion@gmail.com.</p><textarea id="txt" readonly style="width:100%;min-height:140px"></textarea></div>
+<p class="small">Si no se abre el correo, copia la ficha y envíala a bodysportnutricion@gmail.com.</p><details><summary>Ver lo que se va a enviar</summary><textarea id="txt" readonly style="width:100%;min-height:160px"></textarea></details><p><button type="button" class="sec" id="volver">Volver a la ficha</button></p></div>
 </main>
 <script>
 var FF=[["tel","Teléfono","tel","Tus datos",""],["mail","Correo electrónico","email","",""],["nac","Fecha de nacimiento","date","",""],["cm","Altura (cm)","number","",""],["kg","Peso actual (kg)","number","",""],["obj","Objetivo","area","",""],["trab","Trabajo y horario","area","Trabajo y descanso",""],["turnos","¿Trabajas a turnos? Cuáles","area","",""],["despierta","Hora habitual de despertar","time","",""],["duerme","Hora habitual de acostarte","time","",""],["desc","Descansos en la jornada de trabajo","sel","","",["No tengo","Cortos","Largos"]],["comer","En el descanso puedes comer","sel","","d",["Sólido","Solo líquido","Nada"]],["h_des","Desayuno: hora habitual","time","Comidas y horarios","d"],["c_des","Desayuno: qué se suele comer","area","","d"],["h_mm","Media mañana: hora habitual","time","","d"],["c_mm","Media mañana: qué se suele comer","area","","d"],["h_com","Comida: hora habitual","time","","d"],["c_com","Comida: qué se suele comer","area","","d"],["h_mer","Merienda: hora habitual","time","","d"],["c_mer","Merienda: qué se suele comer","area","","d"],["h_cen","Cena: hora habitual","time","","d"],["c_cen","Cena: qué se suele comer","area","","d"],["noche","Si haces turno de noche, al despertar prefieres","sel","","d",["Algo de desayuno (cereales, pan, huevos, fiambre, fruta…)","La comida principal (legumbres, pollo, ensalada…)","No hago turno de noche"]],["salud","Lesiones, enfermedades o medicación","area","Gustos y salud",""],["supl","Suplementos que toma (cuáles y cuándo)","area","",""],["gusta","Alimentos que gustan","area","","d"],["nogusta","Alimentos que no gustan","area","","d"],["alerg","Alergias","area","","d"],["intol","Intolerancias","area","","d"],["entrena","¿Entrena?","sel","Entrenamiento","",["Sí","No"]],["dias","Cuántos días por semana","text","",""],["deporte","Qué entrenamiento o deporte haces","area","",""],["momento","Cuándo entrenas normalmente","sel","","",["A primera hora de la mañana","A última hora de la mañana","A primera hora de la tarde","A última hora de la tarde o noche"]],["tiempo","De cuánto tiempo dispones para entrenar","text","","e"],["gym","A qué gimnasio vas (para conocer la maquinaria)","text","","e"],["obs","Observaciones","area","Para terminar",""]];
@@ -40,6 +62,60 @@ box.innerHTML=FF.map(function(f){
 /* según lo que elija, se ocultan las preguntas que no le tocan */
 function visible(f){var s=document.querySelector('[name=svc]:checked');s=s&&s.value;return !((f[4]==='d'&&s==='entreno')||(f[4]==='e'&&s==='dieta'))}
 document.querySelector('.svc').addEventListener('change',function(){FF.forEach(function(f){$(f[0]).parentNode.hidden=!visible(f)})});
+/* ---------- pasos ---------- */
+(function(){
+  /* cada apartado pasa a ser una pantalla */
+  var legal=$('legal'),cur=null;
+  Array.prototype.slice.call(box.children).forEach(function(n){
+    if(n.tagName==='H2'){cur=document.createElement('section');cur.className='step';cur.setAttribute('data-t',n.textContent);legal.parentNode.insertBefore(cur,legal)}
+    cur.appendChild(n);
+  });
+  legal.insertBefore($('obs').parentNode,legal.firstChild);
+  var ob=[].slice.call(document.querySelectorAll('.step')).filter(function(s){return s.getAttribute('data-t')==='Para terminar'&&s!==legal})[0];
+  if(ob){var h=ob.querySelector('h2');legal.insertBefore(h,legal.firstChild);ob.remove()}
+  /* comidas agrupadas en tarjetas */
+  [['des','Desayuno'],['mm','Media mañana'],['com','Comida'],['mer','Merienda'],['cen','Cena']].forEach(function(m){
+    var h=$('h_'+m[0]).parentNode,c=$('c_'+m[0]).parentNode,d=document.createElement('div');d.className='meal';d.innerHTML='<h3>'+m[1]+'</h3>';
+    h.parentNode.insertBefore(d,h);h.firstChild.textContent='¿A qué hora?';c.firstChild.textContent='¿Qué sueles comer?';d.appendChild(h);d.appendChild(c)});
+  /* las listas, como botones */
+  FF.filter(function(f){return f[2]==='sel'}).forEach(function(f){
+    var sel=$(f[0]),lab=sel.parentNode,d=document.createElement('div');d.className='chips';
+    var div=document.createElement('div');div.className='f';div.style.marginBottom='14px';
+    while(lab.firstChild)div.appendChild(lab.firstChild);lab.replaceWith(div);sel.hidden=true;
+    f[5].forEach(function(o){var b=document.createElement('button');b.type='button';b.textContent=o;b.setAttribute('aria-pressed','false');
+      b.onclick=function(){sel.value=sel.value===o?'':o;paint();guardar()};d.appendChild(b)});
+    div.appendChild(d);
+    sel.paint=function(){[].forEach.call(d.children,function(b){b.setAttribute('aria-pressed',b.textContent===sel.value)})};
+  });
+})();
+function paint(){FF.forEach(function(f){if($(f[0]).paint)$(f[0]).paint()})}
+var at=0;
+function svc(){var s=document.querySelector('[name=svc]:checked');return s&&s.value}
+function steps(){return [].slice.call(document.querySelectorAll('.step')).filter(function(s){return !(svc()==='entreno'&&s.getAttribute('data-t')==='Comidas y horarios')})}
+function error(m){$('err').hidden=!m;$('err').textContent=m||''}
+function show(n,scroll){
+  var l=steps();at=Math.max(0,Math.min(n,l.length-1));
+  [].forEach.call(document.querySelectorAll('.step'),function(s){s.hidden=s!==l[at]});
+  $('prev').hidden=at===0;$('next').hidden=at===l.length-1;$('fin').hidden=at!==l.length-1;
+  $('paso').textContent='Paso '+(at+1)+' de '+l.length+' · '+l[at].getAttribute('data-t');$('fill').style.width=((at+1)/l.length*100)+'%';
+  error('');if(scroll)window.scrollTo(0,0);
+}
+function falta(){
+  var t=steps()[at].getAttribute('data-t');
+  if(at===0&&!svc())return 'Elige dieta, entrenamiento o las dos cosas.';
+  if(t==='Tus datos'&&!$('nombre').value.trim())return 'Escribe tu nombre.';
+  if(t==='Tus datos'&&!$('tel').value.trim())return 'Escribe un teléfono.';
+  return '';
+}
+function avanza(){var m=falta();if(m){error(m);return}show(at+1,true);guardar()}
+$('next').onclick=avanza;$('prev').onclick=function(){show(at-1,true)};
+/* borrador: solo mientras la pestaña siga abierta */
+function guardar(){var o={};[].forEach.call($('f').querySelectorAll('input,textarea,select'),function(e){if(e.id&&e.type!=='checkbox')o[e.id]=e.value});o.svc=svc()||'';try{sessionStorage.setItem('bsf-ficha',JSON.stringify(o))}catch(e){}}
+$('f').addEventListener('input',guardar);
+$('f').addEventListener('change',function(e){guardar();if(e.target.name==='svc'){error('');show(at)}});
+$('f').addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.tagName==='INPUT'&&at<steps().length-1){e.preventDefault();avanza()}});
+try{var b0=JSON.parse(sessionStorage.getItem('bsf-ficha')||'null');if(b0){Object.keys(b0).forEach(function(k){if($(k))$(k).value=b0[k]});var r0=document.querySelector('[name=svc][value="'+b0.svc+'"]');if(r0){r0.checked=true;r0.dispatchEvent(new Event('change',{bubbles:true}))}}}catch(e){}
+paint();show(0);
 function b64(s){return btoa(String.fromCharCode.apply(null,new TextEncoder().encode(s)))}
 $('f').addEventListener('submit',function(e){
   e.preventDefault();var svc=document.querySelector('[name=svc]:checked'),o={n:$('nombre').value.trim()},miss='';
@@ -50,7 +126,8 @@ $('f').addEventListener('submit',function(e){
   var txt='Ficha de alta: '+o.n+'\nQuiero: '+SVC[o.svc]+'\n'+FF.filter(function(f){return o[f[0]]}).map(function(f){return f[1]+': '+o[f[0]]}).join('\n')+'\nConsentimiento de datos: sí ('+o.f+')\n\nCódigo (no borrar):\nBSF1:'+b64(JSON.stringify(o))+':FIN';
   $('txt').value=txt;$('env').hidden=false;
   $('send').href='mailto:bodysportnutricion@gmail.com?subject='+encodeURIComponent('Ficha de alta · '+o.n)+'&body='+encodeURIComponent(txt);
-  $('env').scrollIntoView({behavior:'smooth'});
+  $('f').hidden=true;$('prog').hidden=true;window.scrollTo(0,0);
 });
+$('volver').onclick=function(){$('env').hidden=true;$('f').hidden=false;$('prog').hidden=false};
 $('copy').addEventListener('click',function(){var t=$('txt');t.select();(navigator.clipboard?navigator.clipboard.writeText(t.value):Promise.reject()).catch(function(){document.execCommand('copy')});this.textContent='Copiada'});
 </script></body></html>

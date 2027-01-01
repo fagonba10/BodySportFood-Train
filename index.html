@@ -187,9 +187,34 @@ label.inline{display:inline-flex;flex-direction:row;align-items:center;gap:6px}
 .trrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}.trrow .trn{flex:3 1 240px}.trrow .trs{flex:1 1 150px}.trrow.ss{padding-left:18px;border-left:3px solid var(--accent)}
 </style>
 <style>.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:8px;z-index:50;max-width:92vw}details.acc summary{cursor:pointer;font-weight:600;font-size:17px}.foot{color:var(--muted);font-size:13px;margin-top:24px}.bar label.grow{min-width:0;flex:1 1 220px}.bar select,.bar input{max-width:100%}@media (max-width:520px){nav{flex-wrap:wrap}nav button{padding:8px 9px;font-size:16px}}.dt-pick{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.dt-pick select{min-width:0}.dt-pick .q{flex:0 0 112px}.dt-pick .a{flex:1 1 140px;width:auto}details.acc summary{cursor:pointer}.dt-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:8px 0}.dt-v{border:2px solid var(--accent)}.card .field{margin-top:8px}.card .field select{max-width:100%;width:100%}.card>.bar{margin-top:6px}h4{font-family:var(--font-head);font-size:17px}
+
+/* ---------- aspecto ---------- */
+.brand{display:flex;align-items:center;gap:10px;background:none;border:0;padding:0}.brand img{border-radius:10px;border:1px solid var(--line)}
+.card{border-radius:16px}.btn{border-radius:10px;min-height:40px}.btn.sm{min-height:32px}
+input,select,textarea{border-radius:10px!important}
+nav button{display:flex;align-items:center;gap:6px}nav button svg{display:none}nav em{font-style:normal}nav em.sm,nav .more{display:none}
+.gos{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.go{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px 14px;min-height:118px;box-shadow:0 2px 6px rgba(15,45,51,.12)}
+.go svg{color:var(--accent);width:34px;height:34px}.go b{font-family:var(--font-head);font-size:21px;line-height:1.1}.go small{color:var(--muted);font-size:13px;line-height:1.3}
+.go:hover{border-color:var(--accent)}
+.rowbtn{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:12px 2px;min-height:48px}
+.card h3+.rowbtn{margin-top:8px}
+.clh{display:flex;justify-content:space-between;align-items:start;gap:8px;flex-wrap:wrap}
+.acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.act{display:flex;flex-direction:column;align-items:center;gap:3px;background:var(--surface2);border:1px solid transparent;border-radius:12px;padding:9px 2px;font-size:12px;font-weight:600}
+.act svg{color:var(--accent)}.act:hover{border-color:var(--accent)}
+.del{background:none;border:0;color:var(--muted);font-size:12px;text-decoration:underline;padding:8px 0 0}
+@media (max-width:700px){
+  body{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
+  nav{position:fixed;left:0;right:0;bottom:0;z-index:20;flex-wrap:nowrap;gap:0;background:var(--surface);border-top:1px solid var(--line);border-bottom:0;padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px));overflow:visible}
+  nav button{flex:1;flex-direction:column;gap:1px;padding:6px 0;font-size:13px;border:0;border-radius:12px}
+  nav button svg{display:block}nav button[aria-selected="true"]{background:var(--surface2);color:var(--accent);border:0}
+  nav .sec{display:none}nav .more{display:flex}nav em.lg{display:none}nav em.sm{display:inline}
+  .toast{bottom:calc(92px + env(safe-area-inset-bottom,0px))!important}
+}
 </style>
 </head><body>
-<div class="wrap"><header class="top"><div class="brand">BodySport <span>Food-Train</span></div><nav id="nav" role="tablist" aria-label="Secciones"></nav></header>
+<div class="wrap"><header class="top"><button class="brand" data-act="tab" data-tab="home"><img src="icon-192.png?v=2" alt="" width="40" height="40">BodySport <span>Food-Train</span></button><nav id="nav" role="tablist" aria-label="Secciones"></nav></header>
 <div id="banner"></div><main id="view"></main>
 <p class="foot">Los datos se guardan en este navegador. Haz una copia de seguridad desde Ajustes de vez en cuando.</p></div>
 <div id="toast" class="toast" hidden></div>
@@ -205,10 +230,15 @@ function load(){try{var r=localStorage.getItem(KEY);if(r){var o=JSON.parse(r);if
 function save(){if(FS&&FS.ok)fsQueue();try{localStorage.setItem(KEY,JSON.stringify(S));if(memOnly){memOnly=false;banner()}}catch(e){if(!memOnly){memOnly=true;banner()}}}
 function banner(){$('banner').innerHTML=(memOnly?'<div class="banner">Este navegador no permite guardar datos. Descarga una copia desde Ajustes.</div>':'')+fsBanner()}
 var TABS=[['patients','Clientes'],['diet','Dietas'],['seg','Seguimiento'],['train','Entrenamientos'],['hist','Historial entrenos'],['lib','Biblioteca'],['settings','Ajustes']];
+var ICO={home:'M3 11 12 3l9 8v10h-6v-6H9v6H3z',patients:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-8 9c0-4.4 3.6-7 8-7s8 2.6 8 7z',diet:'M7 2v8a2 2 0 0 0 1.5 1.9V22h2V11.9A2 2 0 0 0 12 10V2h-1.4v6H9.9V2H8.7v6H8V2zm9 0c-2 1.5-3 4-3 7v4h2v9h2V2z',train:'M2 10h2V7h3v4h10V7h3v3h2v4h-2v3h-3v-4H7v4H4v-3H2z',more:'M5 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4z',seg:'M3 20h18v2H3zm1-6 5-5 4 3 6-7 1.5 1.3-7.2 8.4-4-3-3.9 3.9z'};
+function ico(n){return '<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="'+ICO[n]+'"/></svg>'}
+var MORE=['seg','hist','lib','settings'];
 function render(){
-  $('nav').innerHTML=TABS.map(function(t){return '<button role="tab" data-act="tab" data-tab="'+t[0]+'" aria-selected="'+(S.ui.tab===t[0])+'">'+t[1]+'</button>'}).join('');
+  var on=S.ui.tab;
+  $('nav').innerHTML=[['home','Inicio']].concat(TABS).map(function(t){return '<button role="tab" data-act="tab" data-tab="'+t[0]+'" aria-selected="'+(on===t[0])+'" class="'+(MORE.indexOf(t[0])>=0?'sec':'')+'">'+(ICO[t[0]]?ico(t[0]):'')+'<span>'+(t[0]==='train'?'<em class="lg">Entrenamientos</em><em class="sm">Entrenos</em>':t[1])+'</span></button>'}).join('')+
+    '<button class="more" data-act="tab" data-tab="more" aria-selected="'+(on==='more'||MORE.indexOf(on)>=0)+'">'+ico('more')+'<span>Más</span></button>';
   var v=S.ui.tab;
-  if(v==='diet')viewDiet();else if(v==='seg')viewSeg();else if(v==='train')viewTrain();else if(v==='hist')viewHist();else if(v==='lib'){trLib();$('view').innerHTML=trLibView()}else if(v==='settings')viewSettings();else viewClients();
+  if(v==='home')viewHome();else if(v==='more')viewMore();else if(v==='diet')viewDiet();else if(v==='seg')viewSeg();else if(v==='train')viewTrain();else if(v==='hist')viewHist();else if(v==='lib'){trLib();$('view').innerHTML=trLibView()}else if(v==='settings')viewSettings();else viewClients();
 }
 /* ---------- historial: entrenamientos antiguos, guardados aparte en este dispositivo ---------- */
 var H=null,HQ='',HOPEN=-1;
@@ -239,14 +269,46 @@ document.addEventListener('input',function(e){if(e.target.id==='h-q'){HQ=e.targe
 document.addEventListener('change',function(e){if(e.target.id!=='imp-hist'||!e.target.files[0])return;
   readJson(e.target.files[0],function(o){if(!o||o.app!=='bodysporttrain-historial'){toast('Ese archivo no es un historial');return}
     H=o.items;HQ='';HOPEN=-1;hdb('readwrite',function(st){st.put(H,'h')}).then(function(ok){toast(ok?'Historial cargado':'Cargado, pero este navegador no lo puede guardar')});viewHist()})});
+/* ---------- inicio ---------- */
+var CQ='';
+function tile(act,icon,t,d){return '<button class="go" data-act="'+act+'">'+ico(icon)+'<b>'+t+'</b><small>'+d+'</small></button>'}
+function viewHome(){
+  var due=trDue().slice(0,6),rec=S.patients.slice(-6).reverse();
+  $('view').innerHTML='<h2>¿Qué quieres hacer?</h2><div class="gos">'+
+    tile('go-diet','diet','Dieta','Nueva o a partir de una anterior')+tile('go-train','train','Entrenamiento','Preparar una tabla')+
+    tile('go-seg','seg','Seguimiento','Apuntar peso y medidas')+tile('go-alta','patients','Alta de cliente','Enviar el formulario o dar de alta')+'</div>'+
+    (due.length?'<div class="card"><h3>Tablas que toca renovar</h3>'+due.map(function(x){return '<button class="rowbtn" data-act="cl-open" data-id="'+x.p.id+'"><b>'+esc(x.p.name)+'</b><span class="pill '+(x.left<0?'bad':'warn')+'">'+(x.left<0?'Terminada':'Quedan '+x.left+' días')+'</span></button>'}).join('')+'</div>':'')+
+    (rec.length?'<div class="card"><h3>Últimos clientes añadidos</h3>'+rec.map(function(p){return '<button class="rowbtn" data-act="go-client" data-id="'+p.id+'"><b>'+esc(p.name)+'</b><span class="muted small">'+(p.svc?SVC[p.svc]:'Abrir')+' ›</span></button>'}).join('')+'</div>':'');
+}
+function viewMore(){
+  $('view').innerHTML='<h2>Más</h2><div class="gos">'+[['seg','Seguimiento','Peso, grasa, músculo'],['hist','Historial entrenos','Tablas antiguas'],['lib','Biblioteca','Ejercicios'],['settings','Ajustes','Copias y datos']].map(function(x){return '<button class="go" data-act="tab" data-tab="'+x[0]+'"><b>'+x[1]+'</b><small>'+x[2]+'</small></button>'}).join('')+'</div>';
+}
+function homeClick(a,el){
+  if(a.slice(0,3)!=='go-')return false;
+  if(a==='go-diet'){S.ui.tab='diet';S.ui.did=null;S.ui.dk=null;DQ=''}
+  else if(a==='go-train'){if(!S.patients.length){S.ui.tab='patients';toast('Primero añade el cliente')}else S.ui.tab='train'}
+  else if(a==='go-seg'){S.ui.tab='seg';S.ui.sg=null;DQ=''}
+  else if(a==='go-alta'){S.ui.tab='patients';CQ='';T.alta=true}
+  else if(a==='go-client'){CQ=pat(el.getAttribute('data-id')).name;S.ui.tab='patients'}
+  save();render();window.scrollTo(0,0);return true;
+}
+function clCards(){
+  var words=normN(CQ).split(' ').filter(Boolean);
+  var l=S.patients.filter(function(p){var n=normN(p.name);return words.every(function(w){return n.indexOf(w)>=0})}).sort(function(a,b){return a.name.localeCompare(b.name,'es')});
+  if(!l.length)return '<div class="empty">'+(S.patients.length?'Nadie con ese nombre.':'Todavía no hay clientes. Añade el primero.')+'</div>';
+  return '<div class="cols">'+l.map(function(p){var t=trOf(p.id),w=t[0]?trWeek(t[0]):0;
+    var b=function(act,icon,label){return '<button class="act" data-act="'+act+'" data-id="'+p.id+'">'+icon+'<span>'+label+'</span></button>'};
+    return '<div class="card"><div class="clh"><h3>'+esc(p.name)+'</h3>'+(p.svc?'<span class="tag">'+SVC[p.svc]+'</span>':'')+'</div><p class="small muted">'+(t[0]?'Última tabla: '+fmtDate(t[0].date)+(w>t[0].weeks?' (terminada)':w?' (semana '+w+' de '+t[0].weeks+')':''):'Sin tablas todavía')+'</p>'+
+      '<div class="acts">'+b('cl-diet',ico('diet'),'Dietas')+b('cl-open',ico('train'),'Entreno')+b('cl-seg',ico('seg'),'Seguimiento')+b('fi-open',ico('patients'),'Ficha')+'</div>'+
+      '<button class="del" data-act="cl-del" data-id="'+p.id+'">'+(T.confirm==='cl'+p.id?'¿Seguro? Borra todo':'Borrar cliente')+'</button></div>'}).join('')+'</div>';
+}
+document.addEventListener('input',function(e){if(e.target.id==='cl-q'){CQ=e.target.value;$('cl-list').innerHTML=clCards()}});
 function viewClients(){
-  var l=S.patients.slice().sort(function(a,b){return a.name.localeCompare(b.name,'es')});
   var h='<div class="bar"><h2>Clientes</h2></div><div class="card"><div class="bar"><label class="grow">Nombre del cliente nuevo<input id="cl-new"></label><button class="btn primary" data-act="cl-add">Añadir cliente</button></div></div>';
   if(T.fi&&pat(T.fi))h+=fiForm(pat(T.fi));
-  h+='<details class="card"><summary><b>Altas desde el formulario</b></summary><p class="small muted">Envía el enlace al cliente. Cuando te llegue su correo, cópialo entero y pégalo aquí.</p><div class="bar"><button class="btn" data-act="fi-link">Copiar enlace del formulario</button><a class="btn" href="registro.html" target="_blank" rel="noopener">Ver formulario</a></div><label class="field">Correo recibido<textarea id="fi-paste"></textarea></label><div class="bar"><button class="btn primary" data-act="fi-import">Dar de alta</button></div></details>';
-  if(!l.length)h+='<div class="empty">Todavía no hay clientes. Añade el primero.</div>';
-  h+='<div class="cols">'+l.map(function(p){var t=trOf(p.id),w=t[0]?trWeek(t[0]):0;
-    return '<div class="card"><h3>'+esc(p.name)+'</h3>'+(p.svc?'<span class="tag">'+SVC[p.svc]+'</span>':'')+'<p class="small muted">'+(t[0]?t.length+(t.length===1?' tabla':' tablas')+' · última: '+fmtDate(t[0].date)+(w>t[0].weeks?' (terminada)':w?' (semana '+w+' de '+t[0].weeks+')':''):'Sin tablas todavía')+'</p><div class="bar"><button class="btn primary" data-act="cl-diet" data-id="'+p.id+'">Dietas</button><button class="btn" data-act="cl-seg" data-id="'+p.id+'">Seguimiento</button><button class="btn" data-act="fi-open" data-id="'+p.id+'">Ficha</button><button class="btn" data-act="cl-open" data-id="'+p.id+'">Entrenamientos</button><button class="btn sm danger" data-act="cl-del" data-id="'+p.id+'">'+(T.confirm==='cl'+p.id?'Pulsa otra vez para borrar':'Borrar')+'</button></div></div>'}).join('')+'</div>';
+  h+='<details class="card"'+(T.alta?' open':'')+'><summary><b>Altas desde el formulario</b></summary><p class="small muted">Envía el enlace al cliente. Cuando te llegue su correo, cópialo entero y pégalo aquí.</p><div class="bar"><button class="btn" data-act="fi-link">Copiar enlace del formulario</button><a class="btn" href="registro.html" target="_blank" rel="noopener">Ver formulario</a></div><label class="field">Correo recibido<textarea id="fi-paste"></textarea></label><div class="bar"><button class="btn primary" data-act="fi-import">Dar de alta</button></div></details>';
+  h+='<label class="field">Buscar cliente<input type="search" id="cl-q" value="'+esc(CQ)+'"></label><div id="cl-list">'+clCards()+'</div>';
+  T.alta=false;
   $('view').innerHTML=h;
 }
 function viewSettings(){
@@ -281,7 +343,7 @@ function readJson(file,fn){var rd=new FileReader();rd.onload=function(){try{fn(J
 document.addEventListener('click',function(e){
   var el=e.target.closest('[data-act]');if(!el)return;
   if(el.getAttribute('data-act')==='tab')DQ='';var a=el.getAttribute('data-act'),id=el.getAttribute('data-id');
-  if(trClick(a,el)||dtClick(a,el)||sgClick(a,el)||fiClick(a,el))return;
+  if(homeClick(a,el)||trClick(a,el)||dtClick(a,el)||sgClick(a,el)||fiClick(a,el))return;
   if(a==='h-see'){var i=+el.getAttribute('data-i');HOPEN=HOPEN===i?-1:i;$('h-list').innerHTML=histList();return}
   if(a==='h-use'){histUse(H[+el.getAttribute('data-i')]);return}
   if(a==='h-clear'){if(T.confirm==='hclear'){T.confirm=null;H=[];hdb('readwrite',function(st){st.delete('h')});render()}else setConfirm('hclear');if(S.ui.tab==='hist')viewHist();return}
@@ -1066,7 +1128,8 @@ function fsCard(){
 }
 
 
-S=load()||blank();S.ui=S.ui||{tab:'patients'};S.cfg=S.cfg||{};
+S=load()||blank();S.ui=S.ui||{tab:'home'};S.cfg=S.cfg||{};
+try{if(!sessionStorage.getItem('bst-on')){sessionStorage.setItem('bst-on','1');S.ui.tab='home'}}catch(e){}
 banner();render();fsInit();
 })();
 </script>
