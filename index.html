@@ -1,26 +1,26 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>BodySport Food-Train</title><meta name="theme-color" content="#0d7a87">
+<title>BodySport Food-Train</title><meta name="theme-color" content="#f3f1ee">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <style>:root{color-scheme:light}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
 <style>
 /* Layout: cabecera con pestañas; el planificador es una cuadrícula 7 días x 5 ingestas con panel de análisis a la derecha. */
 :root{
-  --bg:#d3e1e2; --surface:#ffffff; --surface2:#e4edee; --ink:#0f2d33; --muted:#46606a; --line:#aabfc2; --field:#eef4f5; --line-in:#7f9a9f;
-  --accent:#0d7a87; --accent-ink:#ffffff; --peach:#ffb591; --peach-ink:#5c2a12;
+  --bg:#f3f1ee; --surface:#ffffff; --surface2:#f1ece7; --ink:#2f3236; --muted:#63666b; --line:#ded8d1; --field:#faf8f6; --line-in:#a39d95;
+  --accent:#b85220; --accent-ink:#ffffff; --peach:#fbd9c4; --peach-ink:#5c2a12;
   --ok:#1d7a46; --ok-bg:#ddf1e4; --warn:#8a5a00; --warn-bg:#fbeccb; --bad:#a3262a; --bad-bg:#f8dcdc;
-  --sel:#0d7a87;--s1:#0d7a87;--s2:#d1603d;--s3:#6f4fb8;--s4:#b88a00;--s5:#2f8f4e;--s6:#c43d6b;
+  --sel:#b85220;--s1:#cd6231;--s2:#55595e;--s3:#6f4fb8;--s4:#b88a00;--s5:#2f8f4e;--s6:#c43d6b;
   --font-body:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
   --font-head:"Barlow Condensed","Barlow",system-ui,sans-serif;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#0e191b; --surface:#152427; --surface2:#1c3033; --ink:#e3eeef; --muted:#90a9ae; --line:#28434a; --field:#0e1b1e; --line-in:#4a6a72;
-  --accent:#4cbfcc; --accent-ink:#06282d; --peach:#e49a76; --peach-ink:#2b1308;
-  --ok:#7fd6a0; --ok-bg:#183a28; --warn:#f0c46a; --warn-bg:#40320f; --bad:#f0a0a2; --bad-bg:#43191b; --sel:#4cbfcc;--s1:#4cbfcc;--s2:#f08a67;--s3:#a98bf0;--s4:#e0b93a;--s5:#69c98a;--s6:#f07aa3; color-scheme:dark}}
+  --bg:#1b1a19; --surface:#262523; --surface2:#33312e; --ink:#f0eeeb; --muted:#b3aea8; --line:#45423e; --field:#1f1e1c; --line-in:#6d6861;
+  --accent:#f08a55; --accent-ink:#2b1104; --peach:#e8b08f; --peach-ink:#2b1308;
+  --ok:#7fd6a0; --ok-bg:#183a28; --warn:#f0c46a; --warn-bg:#40320f; --bad:#f0a0a2; --bad-bg:#43191b; --sel:#f08a55;--s1:#f08a55;--s2:#8fb4c9;--s3:#a98bf0;--s4:#e0b93a;--s5:#69c98a;--s6:#f07aa3; color-scheme:dark}}
 :root[data-theme="dark"]{
-  --bg:#0e191b; --surface:#152427; --surface2:#1c3033; --ink:#e3eeef; --muted:#90a9ae; --line:#28434a; --field:#0e1b1e; --line-in:#4a6a72;
-  --accent:#4cbfcc; --accent-ink:#06282d; --peach:#e49a76; --peach-ink:#2b1308;
-  --ok:#7fd6a0; --ok-bg:#183a28; --warn:#f0c46a; --warn-bg:#40320f; --bad:#f0a0a2; --bad-bg:#43191b; --sel:#4cbfcc;--s1:#4cbfcc;--s2:#f08a67;--s3:#a98bf0;--s4:#e0b93a;--s5:#69c98a;--s6:#f07aa3; color-scheme:dark}
+  --bg:#1b1a19; --surface:#262523; --surface2:#33312e; --ink:#f0eeeb; --muted:#b3aea8; --line:#45423e; --field:#1f1e1c; --line-in:#6d6861;
+  --accent:#f08a55; --accent-ink:#2b1104; --peach:#e8b08f; --peach-ink:#2b1308;
+  --ok:#7fd6a0; --ok-bg:#183a28; --warn:#f0c46a; --warn-bg:#40320f; --bad:#f0a0a2; --bad-bg:#43191b; --sel:#f08a55;--s1:#f08a55;--s2:#8fb4c9;--s3:#a98bf0;--s4:#e0b93a;--s5:#69c98a;--s6:#f07aa3; color-scheme:dark}
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--ink);font:15px/1.45 var(--font-body);padding-block:0 40px;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
@@ -32,7 +32,7 @@ button{cursor:pointer}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 header.top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;padding-block:14px 0}
 .brand{font-family:var(--font-head);font-size:24px;font-weight:700;letter-spacing:.02em}
-.brand span{color:var(--accent)}
+.brand{color:var(--ink)}.brand span{color:var(--accent)}
 nav{display:flex;gap:2px;overflow-x:auto;max-width:100%;border-bottom:1px solid var(--line);width:100%}
 nav button{background:none;border:0;border-bottom:3px solid transparent;padding:10px 14px;font-family:var(--font-head);font-weight:600;font-size:17px;letter-spacing:.03em;color:var(--muted);white-space:nowrap}
 nav button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
@@ -70,7 +70,7 @@ a.btn{text-decoration:none;color:inherit;display:inline-block}
 .grow{flex:1}
 input[type=text],input[type=number],input[type=time],input[type=date],input[type=email],input[type=tel],input[type=search],input[type=url],select,textarea,input:not([type]){background:var(--field);border:1px solid var(--line-in);border-radius:6px;padding:7px 9px;min-width:0;color:var(--ink)}
 textarea{width:100%;min-height:96px;resize:vertical}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;min-width:0;box-shadow:0 1px 3px rgba(15,45,51,.14)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;min-width:0;box-shadow:0 1px 3px rgba(47,50,54,.14)}
 .muted{color:var(--muted)}
 .small{font-size:13px}
 .tag{display:inline-block;background:var(--surface2);border-radius:999px;padding:1px 9px;font-size:12px;margin-right:4px}
@@ -125,7 +125,7 @@ td.n,th.n{text-align:right}
 .leg{display:flex;gap:12px;flex-wrap:wrap;font-size:13px}
 .leg b{font-weight:600}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px}
-.c1{background:#e0795a}.c2{background:#0d7a87}.c3{background:#d9a21b}
+.c1{background:#e0795a}.c2{background:#55595e}.c3{background:#d9a21b}
 .mini td,.mini th{padding:4px 6px;font-size:14px}
 .edit .ingrow{display:grid;grid-template-columns:minmax(130px,2fr) minmax(120px,1.3fr) 64px 82px minmax(100px,1.5fr) auto;gap:6px;margin-bottom:6px}
 @media (max-width:700px){.edit .ingrow{grid-template-columns:1fr 1fr}.edit .ingrow>:nth-child(1),.edit .ingrow>:nth-child(5){grid-column:1/-1}}
@@ -194,7 +194,7 @@ label.inline{display:inline-flex;flex-direction:row;align-items:center;gap:6px}
 input,select,textarea{border-radius:10px!important}
 nav button{display:flex;align-items:center;gap:6px}nav button svg{display:none}nav em{font-style:normal}nav em.sm,nav .more{display:none}
 .gos{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
-.go{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px 14px;min-height:118px;box-shadow:0 2px 6px rgba(15,45,51,.12)}
+.go{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px 14px;min-height:118px;box-shadow:0 2px 6px rgba(47,50,54,.12)}
 .go svg{color:var(--accent);width:34px;height:34px}.go b{font-family:var(--font-head);font-size:21px;line-height:1.1}.go small{color:var(--muted);font-size:13px;line-height:1.3}
 .go:hover{border-color:var(--accent)}
 .rowbtn{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:12px 2px;min-height:48px}
@@ -215,10 +215,11 @@ nav button{display:flex;align-items:center;gap:6px}nav button svg{display:none}n
 </style>
 </head><body>
 <div class="wrap"><header class="top"><button class="brand" data-act="tab" data-tab="home"><img src="icon-192.png?v=2" alt="" width="40" height="40">BodySport <span>Food-Train</span></button><nav id="nav" role="tablist" aria-label="Secciones"></nav></header>
-<div id="banner"></div><main id="view"></main>
-<p class="foot">Los datos se guardan en este navegador. Haz una copia de seguridad desde Ajustes de vez en cuando.</p></div>
+<div id="banner"></div><div id="syn" class="banner" hidden>Hay cambios de otro dispositivo. <button class="btn sm primary" data-act="sy-reload">Mostrar</button></div><main id="view"></main>
+<p class="foot" id="syfoot">Los datos se guardan en este navegador. Haz una copia de seguridad desde Ajustes de vez en cuando.</p></div>
 <div id="toast" class="toast" hidden></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="sync.js"></script>
 <script>
 (function(){
 'use strict';
@@ -227,7 +228,7 @@ var KEY='bodysporttrain-v1',DIETKEY='planificador-dietas-v1';
 var S,memOnly=false,T={confirm:null,trView:'t'};
 function blank(){return {app:'bodysporttrain',patients:[],trains:[],diets:[],ui:{tab:'patients'},cfg:{}}}
 function load(){try{var r=localStorage.getItem(KEY);if(r){var o=JSON.parse(r);if(o&&o.patients&&o.trains){o.diets=o.diets||[];o.cfg=o.cfg||{};return o}}}catch(e){memOnly=true}return null}
-function save(){if(FS&&FS.ok)fsQueue();try{localStorage.setItem(KEY,JSON.stringify(S));if(memOnly){memOnly=false;banner()}}catch(e){if(!memOnly){memOnly=true;banner()}}}
+function save(){if(window.bsSaved)window.bsSaved();if(FS&&FS.ok)fsQueue();try{localStorage.setItem(KEY,JSON.stringify(S));if(memOnly){memOnly=false;banner()}}catch(e){if(!memOnly){memOnly=true;banner()}}}
 function banner(){$('banner').innerHTML=(memOnly?'<div class="banner">Este navegador no permite guardar datos. Descarga una copia desde Ajustes.</div>':'')+fsBanner()}
 var TABS=[['patients','Clientes'],['diet','Dietas'],['seg','Seguimiento'],['train','Entrenamientos'],['hist','Historial entrenos'],['lib','Biblioteca'],['settings','Ajustes']];
 var ICO={home:'M3 11 12 3l9 8v10h-6v-6H9v6H3z',patients:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-8 9c0-4.4 3.6-7 8-7s8 2.6 8 7z',diet:'M7 2v8a2 2 0 0 0 1.5 1.9V22h2V11.9A2 2 0 0 0 12 10V2h-1.4v6H9.9V2H8.7v6H8V2zm9 0c-2 1.5-3 4-3 7v4h2v9h2V2z',train:'M2 10h2V7h3v4h10V7h3v3h2v4h-2v3h-3v-4H7v4H4v-3H2z',more:'M5 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4z',seg:'M3 20h18v2H3zm1-6 5-5 4 3 6-7 1.5 1.3-7.2 8.4-4-3-3.9 3.9z'};
@@ -268,7 +269,7 @@ document.addEventListener('input',function(e){if(e.target.id==='cfg-head'){S.cfg
 document.addEventListener('input',function(e){if(e.target.id==='h-q'){HQ=e.target.value;HOPEN=-1;$('h-list').innerHTML=histList()}});
 document.addEventListener('change',function(e){if(e.target.id!=='imp-hist'||!e.target.files[0])return;
   readJson(e.target.files[0],function(o){if(!o||o.app!=='bodysporttrain-historial'){toast('Ese archivo no es un historial');return}
-    H=o.items;HQ='';HOPEN=-1;hdb('readwrite',function(st){st.put(H,'h')}).then(function(ok){toast(ok?'Historial cargado':'Cargado, pero este navegador no lo puede guardar')});viewHist()})});
+    H=o.items;HQ='';HOPEN=-1;syHistDirty('entrenos');hdb('readwrite',function(st){st.put(H,'h')}).then(function(ok){toast(ok?'Historial cargado':'Cargado, pero este navegador no lo puede guardar')});viewHist()})});
 /* ---------- inicio ---------- */
 var CQ='';
 function tile(act,icon,t,d){return '<button class="go" data-act="'+act+'">'+ico(icon)+'<b>'+t+'</b><small>'+d+'</small></button>'}
@@ -312,7 +313,7 @@ function viewClients(){
   $('view').innerHTML=h;
 }
 function viewSettings(){
-  $('view').innerHTML='<h2>Ajustes</h2><div class="cols">'+fsCard()+
+  $('view').innerHTML='<h2>Ajustes</h2><div class="cols">'+syCard()+(SY.url&&!FS.h?'':fsCard())+
   '<div class="card"><h3>Membrete del PDF de dietas</h3><p class="small muted">Dirección, teléfono y correo, una línea cada uno.</p><textarea id="cfg-head" rows="4">'+esc(S.cfg.head||'')+'</textarea></div>'+
   '<div class="card"><h3>Copia de seguridad</h3><p class="small muted">Todo se guarda en este navegador. Descarga una copia de vez en cuando.</p><div class="bar"><button class="btn primary" data-act="backup">Descargar copia</button></div><div class="field" style="margin-top:14px"><label for="imp-json">Restaurar una copia (reemplaza los datos actuales)</label><input type="file" id="imp-json" accept=".json,application/json"></div></div>'+
   '<div class="card"><h3>Traer de la herramienta de dietas</h3><p class="small muted">Copia las tablas y las mediciones de seguimiento que ya tengáis allí, con sus clientes. En el mismo navegador basta con el botón. Desde otro ordenador, elige una copia de seguridad de la herramienta de dietas.</p><div class="bar"><button class="btn" data-act="from-diet">Traer de este navegador</button></div><div class="field" style="margin-top:14px"><label for="imp-diet">Copia de la herramienta de dietas</label><input type="file" id="imp-diet" accept=".json,application/json"></div></div></div>';
@@ -343,7 +344,7 @@ function readJson(file,fn){var rd=new FileReader();rd.onload=function(){try{fn(J
 document.addEventListener('click',function(e){
   var el=e.target.closest('[data-act]');if(!el)return;
   if(el.getAttribute('data-act')==='tab')DQ='';var a=el.getAttribute('data-act'),id=el.getAttribute('data-id');
-  if(homeClick(a,el)||trClick(a,el)||dtClick(a,el)||sgClick(a,el)||fiClick(a,el))return;
+  if(syClick(a,el)||homeClick(a,el)||trClick(a,el)||dtClick(a,el)||sgClick(a,el)||fiClick(a,el))return;
   if(a==='h-see'){var i=+el.getAttribute('data-i');HOPEN=HOPEN===i?-1:i;$('h-list').innerHTML=histList();return}
   if(a==='h-use'){histUse(H[+el.getAttribute('data-i')]);return}
   if(a==='h-clear'){if(T.confirm==='hclear'){T.confirm=null;H=[];hdb('readwrite',function(st){st.delete('h')});render()}else setConfirm('hclear');if(S.ui.tab==='hist')viewHist();return}
@@ -362,7 +363,7 @@ document.addEventListener('click',function(e){
 document.addEventListener('change',function(e){
   var el=e.target;if(!el.files||!el.files[0])return;
   if(el.id==='imp-diet')readJson(el.files[0],fromDiet);
-  else if(el.id==='imp-json')readJson(el.files[0],function(o){if(!o||o.app!=='bodysporttrain'){toast('Esa copia no es de BodySportTrain');return}S=o;S.diets=S.diets||[];S.cfg=S.cfg||{};save();render();toast('Copia restaurada')});
+  else if(el.id==='imp-json')readJson(el.files[0],function(o){if(!o||o.app!=='bodysporttrain'){toast('Esa copia no es de BodySportTrain');return}S=o;S.diets=S.diets||[];S.cfg=S.cfg||{};syForget();save();render();toast('Copia restaurada')});
 });
 function uid(){return Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-3)}
 function todayISO(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
@@ -548,7 +549,7 @@ document.addEventListener('input',function(e){
 document.addEventListener('change',function(e){
   var el=e.target;
   if(el.id==='imp-dhist'&&el.files[0]){toast('Cargando…');readJson(el.files[0],function(o){if(!o||o.app!=='bodysporttrain-dietas'){toast('Ese archivo no es un historial de dietas');return}
-    dtSetH(o.items);DQ='';if(o.head&&!S.cfg.head){S.cfg.head=o.head;save()}
+    dtSetH(o.items);DQ='';syHistDirty('dietas');if(o.head&&!S.cfg.head){S.cfg.head=o.head;save()}
     ddb('readwrite',function(st){st.put(o.items,'h')}).then(function(ok){toast(ok?o.items.length+' dietas cargadas':'Cargadas, pero este navegador no las puede guardar')});viewDiet()});return}
   var kind=el.getAttribute&&el.getAttribute('data-bank');
   if(kind&&el.value){var d=dtCur(),t=el.value,area=el.parentNode.querySelector('textarea'),i=+el.getAttribute('data-i');
@@ -837,11 +838,16 @@ function fiImport(text){
   var m=/BSF1:([A-Za-z0-9+\/=\s>]+):FIN/.exec(text||''),o;
   if(m)try{o=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[1].replace(/[\s>]/g,'')),function(c){return c.charCodeAt(0)})))}catch(e){o=null}
   if(!o||!o.n){toast('No encuentro la ficha. Copia el correo entero, con el código.');return}
-  var p=dtPatient(String(o.n).slice(0,80));p.ficha=p.ficha||{};
+  var p=fiApply(o);
+  T.fi=p.id;save();render();window.scrollTo(0,0);toast('Cliente guardado');
+}
+function fiApply(o,aid){
+  var n=S.patients.length,p=dtPatient(String(o.n).slice(0,80));p.ficha=p.ficha||{};
+  if(aid&&S.patients.length>n)p.id='a'+aid;
   FF.forEach(function(f){if(o[f[0]])p.ficha[f[0]]=String(o[f[0]]).slice(0,300)});
   p.ficha.consent=String(o.f||'');if(SVC.hasOwnProperty(o.svc))p.svc=o.svc;if(+o.cm)p.cm=+o.cm;
-  if(+o.kg){var d=/^\d{4}-\d\d-\d\d$/.test(o.f)?o.f:todayISO();p.seg=p.seg||[];if(!p.seg.some(function(r){return r.date===d}))p.seg.push({id:uid(),date:d,kg:+o.kg,cm:+o.cm||undefined})}
-  T.fi=p.id;save();render();window.scrollTo(0,0);toast('Cliente guardado');
+  if(+o.kg){var d=/^\d{4}-\d\d-\d\d$/.test(o.f)?o.f:todayISO();p.seg=p.seg||[];if(!p.seg.some(function(r){return r.date===d}))p.seg.push({id:aid?'a'+aid:uid(),date:d,kg:+o.kg,cm:+o.cm||undefined})}
+  return p;
 }
 function fiClick(a,el){
   if(a.slice(0,3)!=='fi-')return false;
@@ -849,7 +855,7 @@ function fiClick(a,el){
   else if(a==='fi-close'){T.fi=null;render()}
   else if(a==='fi-save'){var p=pat(T.fi);p.ficha=p.ficha||{};FF.forEach(function(f){p.ficha[f[0]]=$('fi-'+f[0]).value.trim()});p.svc=$('fi-svc').value;if(+p.ficha.cm)p.cm=+p.ficha.cm;T.fi=null;save();render();toast('Ficha guardada')}
   else if(a==='fi-import'){fiImport($('fi-paste').value)}
-  else if(a==='fi-link'){var u=new URL('registro.html',location.href).href;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(function(){toast('Enlace copiado')},function(){toast(u)})}
+  else if(a==='fi-link'){var u=new URL('registro.html',location.href).href,id=syScriptId();if(id)u+='?e='+id;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(function(){toast('Enlace copiado')},function(){toast(u)})}
   return true;
 }
 /* ---------- entrenamientos ---------- */
@@ -1128,9 +1134,132 @@ function fsCard(){
 }
 
 
+/* ---------- sincronización con la cuenta de Google ---------- */
+var SYKEY='bodysporttrain-sync',SY={url:'',key:'',v:0,hv:{},dirty:{},at:''},syBusy=false,syAgain=false,syT=null,syErr='',syBase=null,syTyped=false,syApplying=false;
+try{SY=Object.assign(SY,JSON.parse(localStorage.getItem(SYKEY)||'{}'))}catch(e){}
+function syStore(){try{localStorage.setItem(SYKEY,JSON.stringify(SY))}catch(e){}}
+function sydb(mode,fn){return new Promise(function(res){try{var r=indexedDB.open('bodysporttrain-sync',1);r.onupgradeneeded=function(){r.result.createObjectStore('k')};
+  r.onsuccess=function(){var tx=r.result.transaction('k',mode),q=fn(tx.objectStore('k'));tx.oncomplete=function(){res(q?q.result:true)};tx.onerror=tx.onabort=function(){res(null)}};r.onerror=function(){res(null)}}catch(e){res(null)}})}
+function syData(){return JSON.parse(JSON.stringify({patients:S.patients,trains:S.trains,diets:S.diets,exos:S.exos||[],exDel:S.exDel||[],exVer:S.exVer||0,head:S.cfg.head||'',pdfk:!!S.cfg.pdfk}))}
+function syApply(d){
+  var cur={patients:S.patients,trains:S.trains,diets:S.diets,exos:S.exos||(S.exos=[]),exDel:S.exDel||(S.exDel=[])};
+  Object.keys(cur).forEach(function(k){BSMerge.assign(cur[k],d[k]||[],k)});
+  if(d.exVer)S.exVer=d.exVer;S.cfg.head=d.head;S.cfg.pdfk=d.pdfk;
+  syApplying=true;save();syApplying=false;
+}
+async function syCall(q){
+  q.k=SY.key;
+  var r=await fetch(SY.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(q)}),o=await r.json();
+  if(!o.ok&&o.e!=='conflicto')throw new Error(o.e==='clave'?'clave':'servidor');
+  return o;
+}
+function syScriptId(){var m=/\/macros\/s\/([A-Za-z0-9_-]{20,})\/exec/.exec(SY.url);return m?m[1]:''}
+function syForget(){syBase=null;SY.v=0;syStore();sydb('readwrite',function(st){st.delete('base')})}
+function syHistDirty(n){SY.dirty[n]=true;syStore();syQueue()}
+function syQueue(){if(!SY.url)return;clearTimeout(syT);syT=setTimeout(function(){syT=null;if(syBase&&!SY.dirty.dietas&&!SY.dirty.entrenos&&!syErr&&BSMerge.eq(syData(),syBase))return;syRun()},2500)}
+window.bsSaved=function(){if(!syApplying)syQueue()};
+async function syRun(){
+  if(!SY.url)return;
+  if(syBusy){syAgain=true;return}
+  syBusy=true;syStatus();
+  var changed=false,nuevas=0;
+  try{
+    if(syBase===null)syBase=await sydb('readonly',function(st){return st.get('base')})||null;
+    for(var i=0;i<4;i++){
+      var res=await syCall({a:'pull',v:syBase?SY.v:-1});
+      trLib();
+      var before=syData(),remote=res.data||(res.v&&res.v===SY.v?syBase:null);
+      var merged=BSMerge.merge(syBase,before,remote);
+      if(!BSMerge.eq(merged,before)){syApply(merged);changed=true}
+      var quitar=[];
+      (res.altas||[]).forEach(function(a){if(a.d&&a.d.n){fiApply(a.d,String(a.id).replace(/\W/g,'').slice(0,16));quitar.push(a.id);nuevas++;changed=true}});
+      if(quitar.length){syApplying=true;save();syApplying=false}
+      var send=syData(),v=res.v;
+      if(quitar.length||!remote||!BSMerge.eq(send,remote)){
+        var p=await syCall({a:'push',v:res.v,data:send,quitar:quitar});
+        if(!p.ok)continue;
+        v=p.v;
+      }
+      syBase=send;SY.v=v;syStore();await sydb('readwrite',function(st){st.put(send,'base')});
+      await syHist('dietas',res.hist.dietas);await syHist('entrenos',res.hist.entrenos);
+      SY.at=new Date().toISOString();syErr='';syStore();break;
+    }
+    if(i===4)syErr='No se pudo guardar, se volverá a intentar';
+  }catch(e){syErr=e.message==='clave'?'La clave no coincide con la del programa de Google':'Sin conexión con la nube. Se volverá a intentar'}
+  syBusy=false;
+  if(changed)syShow();
+  syStatus();
+  if(nuevas)toast(nuevas===1?'Ha llegado una ficha nueva':'Han llegado '+nuevas+' fichas nuevas');
+  if(syAgain){syAgain=false;syQueue()}
+}
+/* historiales: archivos grandes que solo viajan cuando cambian */
+async function syHist(n,remoteV){
+  var db=n==='dietas'?ddb:hdb;
+  if(SY.dirty[n]||(!remoteV&&!SY.hv[n])){
+    var mine=await db('readonly',function(st){return st.get('h')});
+    if(mine&&mine.length){var r=await syCall({a:'hist',n:n,data:mine});SY.hv[n]=r.v;SY.dirty[n]=false;syStore()}
+  }else if(remoteV&&remoteV!==SY.hv[n]){
+    var o=await syCall({a:'hist',n:n});if(!o.data)return;
+    await db('readwrite',function(st){st.put(o.data,'h')});
+    if(n==='dietas')dtSetH(o.data);else H=o.data;
+    SY.hv[n]=o.v;syStore();syShow();
+  }
+}
+/* no repintar encima de lo que se está escribiendo */
+function syShow(){
+  var a=document.activeElement;
+  if(T.fi||syTyped||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))){$('syn').hidden=false;return}
+  $('syn').hidden=true;render();
+}
+function syWhen(){return SY.at?new Date(SY.at).toLocaleString('es-ES',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'}):'todavía no'}
+function syLine(){return syErr?syErr:syBusy?'Sincronizando…':'Última sincronización: '+syWhen()}
+function syStatus(){
+  var f=$('syfoot');if(f&&SY.url)f.textContent='Sincronizado entre dispositivos · '+syLine();
+  var c=$('sy-state');if(c)c.textContent=syLine();
+}
+function syCard(){
+  var h='<div class="card"><h3>Sincronizar entre dispositivos</h3>';
+  if(SY.url)return h+'<p><span class="tag">Activado</span></p><p class="small" id="sy-state">'+esc(syLine())+'</p><div class="bar"><button class="btn primary" data-act="sy-now">Sincronizar ahora</button><button class="btn" data-act="sy-code">Copiar código para otro dispositivo</button></div><p class="small muted">Ese código da acceso a todos los datos: pásalo solo a tus dispositivos y a Julio.</p><button class="del" data-act="sy-off">'+(T.confirm==='syoff'?'Pulsa otra vez para desconectar':'Desconectar este dispositivo')+'</button></div>';
+  return h+'<p class="small muted">Clientes, dietas, tablas e historiales iguales en todos vuestros móviles y ordenadores, y las fichas del formulario entran solas.</p>'+
+    '<label class="field">Ya está activado en otro dispositivo: pega aquí su código<input type="text" id="sy-pair" autocomplete="off"></label><div class="bar"><button class="btn primary" data-act="sy-join">Conectar</button></div>'+
+    '<details class="acc"><summary>Activarlo por primera vez (en el ordenador)</summary><ol class="small"><li>Pulsa «Copiar el programa».</li><li>Entra en <a href="https://script.google.com" target="_blank" rel="noopener">script.google.com</a> con la cuenta de Google de Body Sport → <b>Nuevo proyecto</b>.</li><li>Borra lo que haya, pega y guarda.</li><li>Arriba, elige la función <b>preparar</b>, pulsa <b>Ejecutar</b> y acepta los permisos (si avisa de que no está verificada: Configuración avanzada → Ir al proyecto).</li><li><b>Implementar → Nueva implementación → Aplicación web</b>. Ejecutar como: <b>Yo</b>. Quién tiene acceso: <b>Cualquier usuario</b>.</li><li>Copia la URL que termina en /exec y pégala abajo.</li></ol>'+
+    '<div class="bar"><button class="btn" data-act="sy-script">Copiar el programa</button></div><label class="field">URL de la aplicación web<input type="url" id="sy-url" placeholder="https://script.google.com/macros/s/…/exec"></label><div class="bar" style="padding-bottom:14px"><button class="btn primary" data-act="sy-on">Activar</button></div></details></div>';
+}
+function syNewKey(){var a=new Uint8Array(24);crypto.getRandomValues(a);return Array.from(a,function(x){return ('0'+x.toString(16)).slice(-2)}).join('')}
+function syCopy(t,msg){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){toast(msg)},function(){window.prompt('Copia este texto',t)})}
+async function syConnect(url,key){
+  SY={url:url,key:key,v:0,hv:{},dirty:{},at:''};syForget();syErr='';
+  syBusy=true;
+  try{await syCall({a:'pull',v:-1})}catch(e){syBusy=false;SY.url='';syStore();toast(e.message==='clave'?'La clave no coincide. Vuelve a copiar el programa desde este dispositivo':'No responde. Revisa la URL y que el acceso sea «Cualquier usuario»');return}
+  syBusy=false;syStore();syFoot();render();toast('Conectado');syRun();
+}
+function syClick(a){
+  if(a.slice(0,3)!=='sy-')return false;
+  if(a==='sy-script'){if(!SY.key){SY.key=syNewKey();syStore()}
+    var text=fetch('google-sync.gs').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return t.replace("'__CLAVE__'","'"+SY.key+"'")});
+    var manual=function(){text.then(function(t){window.prompt('Copia todo este texto',t)},function(){toast('No se pudo cargar el programa')})};
+    if(window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write)navigator.clipboard.write([new ClipboardItem({'text/plain':text.then(function(t){return new Blob([t],{type:'text/plain'})})})]).then(function(){toast('Programa copiado')},manual);
+    else text.then(function(t){syCopy(t,'Programa copiado')},manual)}
+  else if(a==='sy-on'){var u=$('sy-url').value.trim();if(!/^https:\/\/script\.google\.com\/.+\/exec$/.test(u)){toast('Pega la URL que termina en /exec');return true}
+    if(!SY.key){toast('Primero copia el programa desde este dispositivo');return true}syConnect(u,SY.key)}
+  else if(a==='sy-join'){var o=null;try{o=JSON.parse(atob($('sy-pair').value.replace(/\s/g,'').replace(/^BSS1:/,'')))}catch(e){}
+    if(!o||!/^https:\/\/script\.google\.com\//.test(o.u)||!o.k){toast('Ese código no es válido');return true}syConnect(o.u,o.k)}
+  else if(a==='sy-code')syCopy('BSS1:'+btoa(JSON.stringify({u:SY.url,k:SY.key})),'Código copiado')
+  else if(a==='sy-now')syRun();
+  else if(a==='sy-reload'){$('syn').hidden=true;render()}
+  else if(a==='sy-off'){if(T.confirm==='syoff'){T.confirm=null;SY={url:'',key:'',v:0,hv:{},dirty:{},at:''};syForget();syFoot();render()}else{setConfirm('syoff');render()}}
+  return true;
+}
+function syFoot(){var f=$('syfoot');if(f&&!SY.url)f.textContent='Los datos se guardan en este navegador. Haz una copia de seguridad desde Ajustes de vez en cuando.';syStatus()}
+document.addEventListener('input',function(e){if(e.target.closest&&e.target.closest('#view')&&e.target.id!=='cl-q'&&e.target.type!=='search')syTyped=true});
+document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('[data-act]'))syTyped=false},true);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)syRun();else if(syT){clearTimeout(syT);syT=null;syRun()}});
+window.addEventListener('online',function(){syRun()});
+setInterval(function(){if(!document.hidden)syRun()},60000);
+
 S=load()||blank();S.ui=S.ui||{tab:'home'};S.cfg=S.cfg||{};
 try{if(!sessionStorage.getItem('bst-on')){sessionStorage.setItem('bst-on','1');S.ui.tab='home'}}catch(e){}
-banner();render();fsInit();
+banner();render();fsInit();syFoot();syRun();
 })();
 </script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:'){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script>
